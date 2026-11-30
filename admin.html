@@ -8,7 +8,7 @@
      autorisé par son empreinte SHA-256 : le modifier, même d’un espace,
      impose de recalculer l’empreinte (la console du navigateur donne la
      nouvelle valeur), sinon la page cesse de fonctionner. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-pwW/McVZxDI77b9IYSN9pd6gzVjpU3C27t9KPH+DZe4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-bzZGV6xxB9354TASAqksd+xhw/kxBlECbuvTkj7ZvVE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <meta name="referrer" content="no-referrer" />
 <meta name="robots" content="noindex, nofollow" />
 <title>Dooka — Tableau de bord</title>
@@ -284,6 +284,8 @@
           <p class="lede" id="lede"></p>
         </div>
         <div class="seg" id="period" role="group" aria-label="Période des courbes">
+          <button type="button" data-period="1" aria-pressed="false" hidden>24 h</button>
+          <button type="button" data-period="7" aria-pressed="false">7 jours</button>
           <button type="button" data-period="30" aria-pressed="true">30 jours</button>
           <button type="button" data-period="90" aria-pressed="false">90 jours</button>
         </div>
@@ -312,7 +314,7 @@
         <div class="metrics" id="metrics" role="group" aria-label="Indicateur affiché"></div>
         <div class="chart" id="chart" role="img"></div>
         <p class="note" id="chart-note"></p>
-        <details class="raw"><summary>Voir les chiffres jour par jour</summary><div class="scroll" id="raw"></div></details>
+        <details class="raw"><summary id="raw-title">Voir les chiffres jour par jour</summary><div class="scroll" id="raw"></div></details>
       </div>
     </section>
 
@@ -484,6 +486,9 @@
   const dayFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
   const shortFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
   const longFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  // Les heures d'admin_dernieres_24h arrivent en UTC : affichées à Paris.
+  const hourFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+  const whenFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
   const NBSP = ' ';
   const MINUS = '−';
 
@@ -577,6 +582,7 @@
     const count = values.length;
     const slot = pw / count;
     const fmt = opts.unit === 'eur' ? eurShort : n;
+    const axisFmt = opts.hours ? hourFmt : shortFmt, tipFmt = opts.hours ? whenFmt : dayFmt;
     const y = function (v) { return T + ph - (v / max) * ph; };
     const cx = function (i) { return L + slot * (i + 0.5); };
 
@@ -591,7 +597,7 @@
     [0, Math.floor((count - 1) / 2), count - 1].forEach(function (i, k) {
       const anchor = k === 0 ? 'start' : k === 2 ? 'end' : 'middle';
       const x = k === 0 ? L : k === 2 ? W - R : cx(i);
-      out += '<text class="ax" x="' + x + '" y="' + (H - 6) + '" text-anchor="' + anchor + '">' + esc(shortFmt.format(series[i].d)) + '</text>';
+      out += '<text class="ax" x="' + x + '" y="' + (H - 6) + '" text-anchor="' + anchor + '">' + esc(axisFmt.format(series[i].d)) + '</text>';
     });
 
     if (opts.kind === 'line') {
@@ -636,7 +642,7 @@
         lastOn = svg.querySelector('.bar[data-i="' + i + '"]');
         if (lastOn) lastOn.classList.add('on');
       }
-      showTip(esc(dayFmt.format(d.d)) + ' · <b>' + esc(opts.unit === 'eur' ? eur(d.v) : n(d.v)) + '</b> ' + esc(opts.suffix || ''), e.clientX, e.clientY);
+      showTip(esc(tipFmt.format(d.d)) + ' · <b>' + esc(opts.unit === 'eur' ? eur(d.v) : n(d.v)) + '</b> ' + esc(opts.suffix || ''), e.clientX, e.clientY);
     });
     svg.addEventListener('pointerleave', function () {
       hideTip();
@@ -668,10 +674,11 @@
   }
 
   // ── État ───────────────────────────────────────────────────────────
-  const state = { k: null, releases: [], period: 30, metric: 'plays' };
+  // `period` : 1 (les dernières 24 h, heure par heure), 7, 30 ou 90 jours.
+  const state = { k: null, h: null, releases: [], period: 30, metric: 'plays' };
   try {
     const saved = JSON.parse(localStorage.getItem('dooka-admin') || '{}');
-    if (saved.period === 90) state.period = 90;
+    if ([1, 7, 90].indexOf(saved.period) !== -1) state.period = saved.period;
     if (typeof saved.metric === 'string') state.metric = saved.metric;
   } catch (e) { /* stockage indisponible : on garde les défauts */ }
   function remember() {
@@ -697,9 +704,10 @@
     { key: 'players', label: 'Joueurs', suffix: 'comptes ont joué' },
     { key: 'sessions', label: 'Sessions', suffix: 'sessions' },
     { key: 'signups', label: 'Inscriptions', suffix: 'inscriptions' },
-    { key: 'screens', label: 'Écrans ouverts', suffix: 'ouvertures' },
-    { key: 'google', label: 'Appels Google', suffix: 'appels', since: 'google' },
-    { key: 'visits', label: 'Pages vues du site', suffix: 'pages vues', since: 'site' },
+    // `daily` : compté par jour seulement, absent du filtre 24 h.
+    { key: 'screens', label: 'Écrans ouverts', suffix: 'ouvertures', daily: true },
+    { key: 'google', label: 'Appels Google', suffix: 'appels', since: 'google', daily: true },
+    { key: 'visits', label: 'Pages vues du site', suffix: 'pages vues', since: 'site', daily: true },
     { key: 'cumul', label: 'Comptes', kind: 'line', suffix: 'comptes' }
   ];
   const NOTES = {
@@ -787,53 +795,75 @@
   };
   const SOURCES = { direct: 'Accès direct', moteur: 'Moteur de recherche', reseaux: 'Réseau social', store: 'Magasin d\'applications', autre: 'Autre site' };
 
+  // Jours de Paris de la période ; avec le filtre 24 h, le seul jour
+  // d'aujourd'hui (les compteurs de 0137 n'ont pas d'heure).
   function periodDays() { return (state.k.daily || []).slice(-state.period); }
+  function hourly() { return state.period === 1; }
+  // Les lignes des courbes : les heures d'admin_dernieres_24h (0149 de
+  // l'app) pour le filtre 24 h, les jours sinon.
+  function periodRows() { return hourly() ? state.h.hourly : periodDays(); }
+  function rowDate(r) { return hourly() ? new Date(r.hour) : day(r.day); }
+  function periodCumul(rows) {
+    const total = num(state.k.users.total);
+    return hourly() ? cumulative(rows, total) : cumulative(state.k.daily || [], total).slice(-rows.length);
+  }
+  function perText() { return 'sur ' + (hourly() ? '24' + NBSP + 'h' : state.period + NBSP + 'j'); }
 
   function renderActivity() {
-    const k = state.k;
-    const all = k.daily || [];
-    const days = periodDays();
+    const days = periodRows();
     if (!days.length) return;
-    const cumul = cumulative(all, num(k.users.total)).slice(-days.length);
-    $('act-range').textContent = 'Du ' + longFmt.format(day(days[0].day)) + ' au ' + longFmt.format(day(days[days.length - 1].day));
+    const cumul = periodCumul(days);
+    $('act-range').textContent = hourly()
+      ? 'Depuis ' + whenFmt.format(rowDate(days[0])) + ', heure par heure'
+      : 'Du ' + longFmt.format(day(days[0].day)) + ' au ' + longFmt.format(day(days[days.length - 1].day));
 
+    // Un indicateur compté par jour seulement est absent du filtre 24 h :
+    // la courbe montre alors les tickets, sans oublier le choix fait.
+    const metrics = METRICS.filter(function (x) { return !(hourly() && x.daily); });
+    const m = metrics.filter(function (x) { return x.key === state.metric; })[0] || metrics[0];
     const playedDays = days.filter(function (d) { return num(d.plays) > 0; }).length;
-    $('metrics').innerHTML = METRICS.map(function (m) {
+    $('metrics').innerHTML = metrics.map(function (x) {
       let t;
-      if (m.key === 'cumul') t = n(cumul[cumul.length - 1]);
-      else if (m.key === 'players') t = nf1.format(playedDays ? sumOf(days, 'players') / playedDays : 0) + ' / jour joué';
-      else if (m.unit === 'eur') t = eurShort(sumOf(days, m.key));
-      else t = n(sumOf(days, m.key));
-      return '<button type="button" class="metric" data-m="' + m.key + '" aria-pressed="' + (m.key === state.metric) + '">' +
-        esc(m.label) + '<b>' + esc(t) + '</b></button>';
+      if (x.key === 'cumul') t = n(cumul[cumul.length - 1]);
+      else if (x.key === 'players') t = hourly() ? n(state.h.players) : nf1.format(playedDays ? sumOf(days, 'players') / playedDays : 0) + ' / jour joué';
+      else if (x.unit === 'eur') t = eurShort(sumOf(days, x.key));
+      else t = n(sumOf(days, x.key));
+      return '<button type="button" class="metric" data-m="' + x.key + '" aria-pressed="' + (x.key === m.key) + '">' +
+        esc(x.label) + '<b>' + esc(t) + '</b></button>';
     }).join('');
 
-    const m = METRICS.filter(function (x) { return x.key === state.metric; })[0] || METRICS[0];
     const series = days.map(function (d, i) {
-      return { d: day(d.day), v: m.key === 'cumul' ? cumul[i] : num(d[m.key]) };
+      return { d: rowDate(d), v: m.key === 'cumul' ? cumul[i] : num(d[m.key]) };
     });
     const host = $('chart');
-    host.setAttribute('aria-label', m.label + ' par jour sur les ' + state.period + ' derniers jours. Le détail est dans le tableau sous le graphique.');
-    drawChart(host, series, { unit: m.unit, kind: m.kind, suffix: m.suffix });
-    $('chart-note').textContent = (NOTES[m.key] || '') + (m.since ? ' ' + sinceText(m.since) : '');
+    host.setAttribute('aria-label', m.label + (hourly() ? ' par heure sur les dernières 24 heures' : ' par jour sur les ' + state.period + ' derniers jours') + '. Le détail est dans le tableau sous le graphique.');
+    drawChart(host, series, { unit: m.unit, kind: m.kind, suffix: m.suffix, hours: hourly() });
+    $('chart-note').textContent = hourly()
+      ? 'Heure par heure, heure de Paris ; la dernière barre est l\'heure en cours. Joueurs : comptes distincts sur les 24 h. Écrans, Google et site ne se comptent que par jour : filtre 7 jours.'
+      : (NOTES[m.key] || '') + (m.since ? ' ' + sinceText(m.since) : '');
 
     // La vue en tableau : le graphique ne doit pas être la seule façon
-    // de lire le chiffre d'un jour.
-    $('raw').innerHTML = '<table class="t"><thead><tr><th>Jour</th><th class="n">Tickets</th><th class="n">Misé</th><th class="n">Gagné</th><th class="n">Joueurs</th><th class="n">Sessions</th><th class="n">Inscriptions</th><th class="n">Écrans</th><th class="n">Google</th><th class="n">Site</th></tr></thead><tbody>' +
+    // de lire le chiffre d'un jour (ou d'une heure).
+    const cols = [
+      ['Tickets', 'plays', n], ['Misé', 'staked', eur], ['Gagné', 'won', eur], ['Joueurs', 'players', n],
+      ['Sessions', 'sessions', n], ['Inscriptions', 'signups', n]
+    ].concat(hourly() ? [] : [['Écrans', 'screens', n], ['Google', 'google', n], ['Site', 'visits', n]]);
+    const rowFmt = hourly() ? whenFmt : dayFmt;
+    $('raw-title').textContent = hourly() ? 'Voir les chiffres heure par heure' : 'Voir les chiffres jour par jour';
+    $('raw').innerHTML = '<table class="t"><thead><tr><th>' + (hourly() ? 'Heure' : 'Jour') + '</th>' +
+      cols.map(function (c) { return '<th class="n">' + c[0] + '</th>'; }).join('') + '</tr></thead><tbody>' +
       days.slice().reverse().map(function (d) {
-        return '<tr><td>' + esc(dayFmt.format(day(d.day))) + '</td><td class="n">' + n(d.plays) + '</td><td class="n">' + eur(d.staked) +
-          '</td><td class="n">' + eur(d.won) + '</td><td class="n">' + n(d.players) + '</td><td class="n">' + n(d.sessions) +
-          '</td><td class="n">' + n(d.signups) + '</td><td class="n">' + n(d.screens) +
-          '</td><td class="n">' + n(d.google) + '</td><td class="n">' + n(d.visits) + '</td></tr>';
+        return '<tr><td>' + esc(rowFmt.format(rowDate(d))) + '</td>' +
+          cols.map(function (c) { return '<td class="n">' + c[2](d[c[1]]) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table>';
   }
 
   function renderHero() {
     const k = state.k, u = k.users, p = k.plays, s = k.sessions;
-    const days = periodDays();
-    const cumul = cumulative(k.daily || [], num(u.total)).slice(-days.length);
+    const days = periodRows();
+    const cumul = periodCumul(days);
     const col = function (key) { return days.map(function (d) { return num(d[key]); }); };
-    const per = 'sur ' + state.period + NBSP + 'j';
+    const per = perText();
 
     $('hero').innerHTML = [
       { k: 'Comptes', v: n(u.total), s: '<b>+' + n(sumOf(days, 'signups')) + '</b> ' + per, sp: cumul },
@@ -1073,7 +1103,8 @@
       $('site-pages-total').textContent = '';
       return;
     }
-    const per = 'sur ' + state.period + NBSP + 'j';
+    // Compteurs par jour : avec le filtre 24 h, c'est aujourd'hui.
+    const per = hourly() ? 'aujourd\'hui' : perText();
     const views = periodCount(function (k) { return k.indexOf('site:') === 0; });
     const entries = periodCount(function (k) { return k.indexOf('site_entree:') === 0; });
     const today = (state.k.daily || []).slice(-1)[0] || {};
@@ -1296,8 +1327,10 @@
     // exception si l'appelant n'est pas administrateur.
     // admin_compteurs (0137) à part : s'il manque ou échoue, le reste du
     // tableau s'affiche quand même, sans les compteurs.
+    // admin_dernieres_24h (0149) aussi : sans elle, pas de filtre 24 h.
     const counters = sb.rpc('admin_compteurs').then(function (res) { return res.error ? null : res.data; }, function () { return null; });
-    loading = Promise.all([sb.rpc('admin_kpis'), loadReleases(), counters]).then(function (r) {
+    const last24 = sb.rpc('admin_dernieres_24h').then(function (res) { return res.error ? null : res.data; }, function () { return null; });
+    loading = Promise.all([sb.rpc('admin_kpis'), loadReleases(), counters, last24]).then(function (r) {
       const out = r[0];
       if (out.error) {
         showGate('<span class="err">Ce compte n\'est pas administrateur.</span>', true);
@@ -1306,6 +1339,9 @@
       state.k = out.data;
       state.releases = Array.isArray(r[1]) ? r[1] : [];
       state.c = r[2];
+      state.h = r[3] && Array.isArray(r[3].hourly) && r[3].hourly.length ? r[3] : null;
+      document.querySelector('[data-period="1"]').hidden = !state.h;
+      if (!state.h && hourly()) state.period = 30;
       mergeCounters();
       $('gate').hidden = true;
       $('board').hidden = false;
