@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dooka — Installer l’app</title>
+<meta name="robots" content="noindex" />
+<!--
+  Adresse imprimée dans le QR code des autocollants (dooka.fr/go) : ne pas
+  déplacer ni renommer cette page, les autocollants déjà collés y mènent.
+  Un iPhone (ou un iPad, qui se présente comme un Mac tactile) part vers
+  l'App Store, un téléphone Android vers Google Play, dès la lecture du
+  <head>. Le reste de la page ne s'affiche que sur un ordinateur, sans
+  JavaScript, ou au retour du store.
+-->
+<script>
+(function () {
+  'use strict';
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
+  if (ios) location.replace('https://apps.apple.com/fr/app/id6800086056');
+  else if (android) location.replace('https://play.google.com/store/apps/details?id=fr.dooka.app');
+})();
+</script>
+<meta name="theme-color" content="#070B09" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23178A45'/><text x='50' y='68' font-size='58' text-anchor='middle' font-family='sans-serif' font-weight='700' fill='%23F7F3E9'>D</text></svg>" />
+<link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/assets/site.css" />
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="jeton" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#178A45"/><circle cx="50" cy="50" r="38" fill="none" stroke="#F7C948" stroke-width="7" stroke-dasharray="13 12"/><text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-family="Bricolage Grotesque, Geist, system-ui, sans-serif" font-weight="700" font-size="44" fill="#FCFCF8">D</text></symbol>
+</svg>
+
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/"><svg class="jeton" aria-hidden="true"><use href="#jeton"/></svg>Dooka</a>
+    <nav class="nav-links" aria-label="Site">
+      <a href="/#fonctions">Fonctionnalités</a>
+      <a href="/jeu-responsable.html">Jeu responsable</a>
+      <a href="/#rejoindre">Rejoindre une bande</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="langue" href="/en/" hreflang="en" lang="en" aria-label="EN: English version">EN</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc" id="contenu" tabindex="-1">
+
+<h1>Installer Dooka</h1>
+<p class="lede">Le carnet de la bande : vos tickets, vos gains et vos bars, entre amis. Gratuit, sans pub, sur iPhone et Android.</p>
+
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:28px">
+  <a class="btn btn-green btn-lg" href="https://apps.apple.com/fr/app/id6800086056"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>App Store · iPhone</a>
+  <a class="btn btn-green btn-lg" href="https://play.google.com/store/apps/details?id=fr.dooka.app"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Google Play · Android</a>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="/"><svg class="jeton" aria-hidden="true"><use href="#jeton"/></svg>Dooka</a>
+        <p class="tag">Le carnet de la bande.</p>
+      </div>
+      <div>
+        <h3>L’appli</h3>
+        <ul>
+          <li><a href="https://apps.apple.com/fr/app/id6800086056">App Store · iPhone</a></li>
+          <li><a href="https://play.google.com/store/apps/details?id=fr.dooka.app">Google Play · Android</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Légal</h3>
+        <ul>
+          <li><a href="/cgu.html">Conditions d’utilisation</a></li>
+          <li><a href="/confidentialite.html">Confidentialité</a></li>
+          <li><a href="/jeu-responsable.html">Jeu responsable</a></li>
+          <li><a href="/suppression-compte.html">Supprimer mon compte</a></li>
+          <li><a href="/mentions-legales.html">Mentions légales</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <ul>
+          <li><a href="mailto:contact@dooka.fr">contact@dooka.fr</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fine">
+      <p><strong>Dooka est une application indépendante, non affiliée au PMU ni à la Française des Jeux.</strong> Les marques citées appartiennent à leurs propriétaires respectifs et ne servent qu’à décrire les points de vente et jeux référencés. Dooka ne permet ni de jouer, ni de parier, ni de recevoir de l’argent.</p>
+      <p>Jouer comporte des risques : endettement, isolement, dépendance. Interdit aux mineurs. Appelez le <a href="tel:0974751313">09 74 75 13 13</a> (Joueurs Info Service, appel non surtaxé).</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
