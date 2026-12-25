@@ -12,7 +12,7 @@
 <!-- L'URL doit être absolue : les aperçus sont fabriqués par un serveur
      tiers (WhatsApp, Messenger, Slack) qui n'a aucune notion de la page
      d'où vient la balise. L'image se refait depuis .impeccable/og/. -->
-<meta property="og:image" content="https://dooka.fr/og.jpg" />
+<meta property="og:image" content="https://dooka.fr/og-en.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Dooka keeps score for your crew" />
@@ -20,7 +20,7 @@
 <meta property="og:locale:alternate" content="fr_FR" />
 <meta property="og:site_name" content="Dooka" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://dooka.fr/og.jpg" />
+<meta name="twitter:image" content="https://dooka.fr/og-en.jpg" />
 <link rel="canonical" href="https://dooka.fr/en/" />
 <link rel="alternate" hreflang="fr" href="https://dooka.fr/" />
 <link rel="alternate" hreflang="en" href="https://dooka.fr/en/" />
@@ -257,10 +257,6 @@
   .frag-map .head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; font-size: 13px; color: var(--text-2); border-bottom: 1px solid var(--line); }
   .frag-map .head b { color: var(--text); font-weight: 600; }
   .frag-map svg { display: block; width: 100%; height: 160px; }
-  .frag-remind { left: calc(50% + 172px); top: 470px; width: 270px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
-  .frag-remind .txt { flex: 1; min-width: 0; }
-  .frag-remind b { display: block; font-size: 15px; font-weight: 600; }
-  .frag-remind span { font-size: 13px; color: var(--text-2); }
   .switch { width: 44px; height: 26px; border-radius: 999px; background: var(--green); position: relative; flex-shrink: 0; }
   .switch::after { content: ""; position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
 
@@ -342,7 +338,7 @@
   .add:hover { background: #52CF89; }
   .add:active { transform: scale(.98); }
   .add .i { width: 20px; height: 20px; stroke-width: 2.5; }
-  .add.ping::after { content: ""; position: absolute; inset: -4px; border-radius: 12px; border: 2px solid rgba(60,194,120,.6); animation: ping 1.6s var(--ease) infinite; }
+  .add.ping::after { content: ""; position: absolute; inset: -4px; border-radius: 12px; border: 2px solid rgba(60,194,120,.6); animation: ping 1.6s var(--ease) 3 forwards; }
   @keyframes ping { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.06); } }
   .sub-h { margin: 20px 0 8px; }
   .list { background: var(--app-card); border: 1px solid var(--app-border); border-radius: 16px; overflow: hidden; }
@@ -393,48 +389,16 @@
   .section-head h2 { margin: 0; font-family: var(--display); font-size: clamp(34px, 4.4vw, 56px); line-height: 1.04; font-weight: 600; letter-spacing: -.024em; text-wrap: balance; }
   .section-head p { margin: 0; color: var(--text-2); font-size: 17px; max-width: 46ch; }
 
-  /* Calendrier de l'Avent 2026 : l'annonce du héros et sa section. Le
-     script (bas de page, « Avent ») adapte l'annonce au moment du
-     calendrier et retire les deux au 1er janvier. À ôter du site ensuite. */
+  /* L'annonce du héros : la nouveauté de l'app qui vaut un coup d'œil. */
   .annonce { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; margin-bottom: 28px; padding: 5px 12px 5px 5px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line-2); color: var(--text-2); font-size: 14px; line-height: 1.3; text-decoration: none; transition: border-color .2s var(--ease), color .2s var(--ease); }
   .annonce:hover, .annonce:focus-visible { border-color: rgba(60,194,120,.5); color: var(--text); }
   .annonce b { flex-shrink: 0; height: 24px; padding: 0 9px; border-radius: 999px; background: rgba(60,194,120,.16); color: var(--green); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; }
   .annonce .i { flex-shrink: 0; width: 14px; height: 14px; }
-  .avent .feature { border-top: 0; padding-top: 0; }
-  .avent .f-copy h2 { margin: 0 0 14px; font-family: var(--display); font-size: clamp(30px, 3.4vw, 44px); line-height: 1.06; font-weight: 600; letter-spacing: -.022em; text-wrap: balance; }
-  .avent .kicker { margin: 0 0 12px; color: var(--green); font-size: 14px; font-weight: 600; }
-  .avent .garde { margin: 16px 0 0; color: var(--text-3); font-size: 14.5px; max-width: 44ch; }
-  .av-col { position: relative; width: 100%; max-width: 440px; margin-inline: auto; padding-top: 34px; }
-  .av-notif { position: absolute; z-index: 4; top: 0; left: 50%; transform: translateX(-50%); width: min(340px, calc(100% - 24px)); display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 16px; background: rgba(37,45,41,.92); border: 1px solid var(--app-border); box-shadow: 0 12px 40px rgba(0,0,0,.5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-family: var(--app); }
-  .av-notif svg.jeton { width: 30px; height: 30px; flex-shrink: 0; }
-  .av-notif .tx { min-width: 0; flex: 1; font-size: 13px; line-height: 1.35; color: #A6AEA8; }
-  .av-notif .tx b { display: block; color: #F1F4F0; font-weight: 600; }
-  .av-notif .h { display: flex; justify-content: space-between; font-size: 11px; color: #7C847F; margin-bottom: 1px; }
-  .p-avent { padding: 44px 20px 22px; color: #F1F4F0; }
-  .p-avent .av-t { margin: 0 0 4px; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
-  .p-avent .av-d { font-size: 13px; color: #A6AEA8; }
-  .av-card { margin-top: 10px; padding: 16px; border-radius: 16px; background: var(--app-card); border: 1px solid var(--app-border); }
-  .av-ticket { display: flex; gap: 14px; align-items: center; }
-  .av-photo { width: 56px; height: 78px; flex-shrink: 0; border-radius: 10px; background: linear-gradient(155deg, #3E7BD6 0%, #20457F 60%, #142C52 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.85); font-size: 22px; font-weight: 700; }
-  .av-note { font-size: 12px; color: #A6AEA8; }
-  .av-nom { font-size: 20px; font-weight: 700; line-height: 1.2; }
-  .av-prix { font-size: 14px; color: #A6AEA8; font-variant-numeric: tabular-nums; }
-  .av-btn { margin-top: 14px; height: 42px; border-radius: 12px; background: var(--app-muted); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; }
-  .av-label { margin: 18px 0 0; font-size: 13px; font-weight: 600; color: #A6AEA8; }
-  .av-chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .av-chiffres b { display: block; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .av-chiffres span { font-size: 12px; color: #A6AEA8; }
-
   .feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; padding: 56px 0; border-top: 1px solid var(--line); }
   .feature.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   .feature.flip .f-copy { order: 2; }
   .f-copy h3 { margin: 0 0 14px; font-family: var(--display); font-size: clamp(26px, 2.6vw, 34px); line-height: 1.1; font-weight: 600; letter-spacing: -.018em; text-wrap: balance; }
   .f-copy > p { margin: 0; color: var(--text-2); max-width: 44ch; font-size: 16.5px; }
-  .f-list { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--line); }
-  .f-list li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--text-2); }
-  .f-list li b { color: var(--text); font-weight: 500; }
-  .f-list .i { width: 18px; height: 18px; margin-top: 3px; color: var(--green); }
-
   /* Les panneaux : des écrans de l'app, dont la bordure s'éclaire là où
      passe le curseur. */
   .panel {
@@ -463,40 +427,15 @@
   .panel-note { margin: 12px 4px 0; font-size: 13px; color: var(--text-3); }
 
   /* Panneau carte */
-  .p-map { height: 460px; }
+  .p-map { height: 520px; }
   .p-map svg.map { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
   .p-map .legend { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); background: rgba(17, 24, 39, .62); color: #fff; border-radius: 16px; padding: 6px 12px; font-size: 11px; line-height: 16px; display: flex; gap: 12px; white-space: nowrap; z-index: 2; }
   .p-map .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1px solid #fff; margin-right: 4px; vertical-align: -1px; }
   .p-map .legend i.halo { width: 10px; height: 10px; border: 2px solid #F2541B; background: transparent; }
-  .halo-pulse { transform-origin: center; transform-box: fill-box; animation: halo 2.4s var(--ease) infinite; }
+  .halo-pulse { transform-origin: center; transform-box: fill-box; animation: halo 2.4s var(--ease) 2 forwards; }
   @keyframes halo { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(2.2); opacity: 0; } }
-  .sheet {
-    position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 2;
-    background: var(--app-card); border: 1px solid var(--app-border); border-radius: 16px;
-    padding: 14px 16px 16px;
-    box-shadow: 0 -10px 40px rgba(0,0,0,.45);
-  }
-  .sheet-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-  .sheet h4 { margin: 0; }
-  .sheet .meta { font-size: 13px; color: #A6AEA8; margin-top: 2px; }
-  .sheet .meta b { color: #F2C14E; font-weight: 600; }
-  .open { font-size: 12px; font-weight: 600; color: #4CCB84; background: rgba(76,203,132,.16); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
-  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-  .pills span { height: 26px; border-radius: 999px; padding: 0 10px; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; }
-  .pills .yes { background: rgba(76,203,132,.16); color: #4CCB84; }
-  .pills .no { background: var(--app-muted); color: #A6AEA8; }
-  .pills .i { width: 12px; height: 12px; stroke-width: 2.6; }
-  .sheet-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-  .sheet-btns span { min-height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; }
-  .sheet-btns .p { background: #3CC278; color: #07140B; }
-  .sheet-btns .s { background: var(--app-muted); color: #F1F4F0; border: 1px solid var(--app-border); }
-
   /* Panneau « Combien ce ticket a rapporté ? » */
-  .p-scratch { padding: 22px; }
-  .sc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-  .sc-head span { font-size: 13px; color: #A6AEA8; }
-  .sc-q { margin: 18px 0 10px; font-size: 14px; color: #A6AEA8; }
-  .seg, .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip {
     min-height: 40px; padding: 0 14px; border-radius: 8px;
     background: var(--app-muted); color: #F1F4F0; border: 1px solid transparent;
@@ -514,17 +453,6 @@
   }
   .save:hover { background: #52CF89; }
   .save:disabled { opacity: .4; cursor: default; background: #3CC278; }
-  .sc-log { margin-top: 14px; border-top: 1px solid var(--app-border); }
-  .sc-log:empty { display: none; }
-  .sc-log div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--app-border); font-size: 14px; color: #A6AEA8; }
-  .sc-log b { font-weight: 600; color: #4CCB84; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .sc-log b.neg { color: #FF7377; }
-  .sc-log b.zero { color: #A6AEA8; }
-  .scratch-foot { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 12px; background: var(--app-card); font-size: 14px; color: #A6AEA8; }
-  .scratch-foot b { font: 600 16px var(--mono); color: #F1F4F0; }
-  .scratch-foot b.neg { color: #FF7377; }
-  .scratch-foot b.pos { color: #4CCB84; }
-
   /* Panneau bande : l'écran d'une bande (GroupDetailScreen). Les rangées
      sont des cartes de l'app posées sur le fond de l'écran. */
   .p-band { padding: 16px; font-family: var(--app); line-height: 22px; }
@@ -548,7 +476,6 @@
   .rn { flex: none; margin-right: 8px; font-weight: 700; font-variant-numeric: tabular-nums; color: #4CCB84; }
   .rn.neg { color: #FF7377; }
   .rb { flex: none; font-size: 12px; line-height: 16px; font-weight: 500; color: #A6AEA8; }
-  .p-band .invite-card { margin-top: 16px; }
 
   /* ---------- Engagements ---------- */
 
@@ -757,12 +684,6 @@
   .sh-foot { margin-top: 8px; }
   .sh-hint { margin: 0 0 10px; text-align: center; font-size: 14px; color: #A6AEA8; }
 
-  /* La carte d'invitation d'une bande */
-  .invite-card { margin-top: 14px; padding: 20px; border-radius: 12px; background: #1A201D; border: 1px dashed #2B3430; text-align: center; }
-  .invite-card .lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #A6AEA8; }
-  .invite-card .lbl .i { width: 16px; height: 16px; }
-  .invite-card .code { display: block; margin: 6px 0 4px; font-size: 26px; font-weight: 800; letter-spacing: 2px; color: #F1F4F0; font-variant-numeric: tabular-nums; }
-  .invite-card p { margin: 0 0 14px; font-size: 14px; color: #A6AEA8; }
   .btn-app { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 8px; background: #3CC278; color: #07140B; font: 600 15px var(--app); }
   .btn-app .i { width: 16px; height: 16px; }
 
@@ -787,10 +708,10 @@
   /* ---------- Les cartes se touchent ---------- */
   .pin { cursor: pointer; outline: none; }
   .pin .hit { fill: transparent; }
-  .pin .dot { transform-box: fill-box; transform-origin: center; transition: transform .35s var(--ease), fill .6s var(--ease), stroke .2s var(--ease); }
-  .pin:hover .dot { transform: scale(1.3); }
-  .pin.sel .dot { transform: scale(1.5); }
-  .pin:focus-visible .dot { stroke: #3CC278; stroke-width: 3; }
+  .pin .dot { transform-box: fill-box; transform-origin: 50% 88%; transition: transform .35s var(--ease), color .6s var(--ease); }
+  .pin:hover .dot { transform: scale(1.18); }
+  .pin.sel .dot { transform: scale(1.12); }
+  .pin:focus-visible .sel-ring { opacity: 1; transform: none; stroke: #3CC278; }
   .bubble-in { transform-box: fill-box; transform-origin: 50% 100%; }
   .bump { animation: bump .7s var(--ease); }
   @keyframes bump { 0% { transform: scale(1.5); } 100% { transform: none; } }
@@ -798,7 +719,6 @@
   @keyframes ripple { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
 
   /* L'extrait du héros : un résumé, et le lien vers la vraie fiche plus bas. */
-  .frag-map .pin.sel .dot { transform: scale(1.4); }
   .mini-card {
     position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3;
     display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px;
@@ -818,8 +738,8 @@
   #world { transition: transform 1s var(--ease); }
   .p-map .pin { transition: opacity .4s var(--ease); }
   .p-map.has-sel .pin:not(.sel) { opacity: .5; }
-  .p-map .sel-ring { fill: none; stroke: #F1F4F0; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.5); transition: opacity .3s var(--ease), transform .5s var(--ease); }
-  .p-map .pin.sel .sel-ring { opacity: 1; transform: none; }
+  .sel-ring { fill: none; stroke: #F1F4F0; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.5); transition: opacity .3s var(--ease), transform .5s var(--ease); }
+  .pin.sel .sel-ring { opacity: 1; transform: none; }
   .pin-in { transform-box: fill-box; transform-origin: 50% 100%; }
   .p-map.armed .pin-in { opacity: 0; }
   .p-map.in .pin-in { animation: pin-in .8s var(--ease) backwards; animation-delay: var(--pd, 0s); }
@@ -871,7 +791,7 @@
   .bs-notice { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(247, 201, 72, .14); color: #F2C14E; font-size: 13px; transition: background-color .4s var(--ease), color .4s var(--ease); }
   .bs-notice button { display: block; margin-top: 4px; padding: 6px 0; min-height: 32px; background: none; border: 0; color: inherit; font: 700 13px var(--app); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .bs-notice.ok { background: rgba(76, 203, 132, .16); color: #4CCB84; }
-  .bs-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .bs-quick { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
   .bs-quick span { min-height: 54px; border-radius: 12px; border: 1px solid #2B3430; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 600; color: #F1F4F0; }
   .bs-quick .i { width: 18px; height: 18px; color: #4CCB84; }
   .bs-h { margin: 16px 0 8px; font-family: var(--display); font-size: 16px; font-weight: 600; color: #F1F4F0; }
@@ -923,6 +843,138 @@
     .toast, .row, .manifest .w, .tks, #world, .bs, .mini-card { transition: none !important; }
   }
 
+  /* ---------- Refonte de décembre 2026 (app 3.66) ---------- */
+
+  /* Les badges officiels des deux stores. Sur un téléphone, le sien passe
+     devant (classe posée par le script). */
+  .store { display: inline-flex; border-radius: 8px; transition: transform .2s var(--ease), opacity .2s var(--ease); }
+  .store img { display: block; height: 50px; width: auto; }
+  .store:hover { opacity: .86; }
+  .store:active { transform: scale(.98); }
+  .android .store-gp { order: -1; }
+
+  /* Le résumé qui se dessine à côté du téléphone. */
+  .frag-recap { left: calc(50% + 172px); top: 404px; width: 270px; padding: 14px 16px; display: grid; gap: 10px; transition: border-color .2s var(--ease); }
+  .frag-recap:hover { border-color: rgba(60, 194, 120, .5); }
+  .frag-recap b { font-size: 14px; font-weight: 600; }
+  .fr-l, .fr-p { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; color: var(--text-2); }
+  .fr-l b { color: var(--text); }
+  .fr-p b { color: var(--pos); font-variant-numeric: tabular-nums; }
+  .fr-p b.neg { color: var(--neg); }
+
+  /* Un bloc sur toute la largeur : le titre et sa phrase sur une ligne,
+     l'écran dessous. */
+  .bloc { padding: 56px 0; border-top: 1px solid var(--line); }
+  .f-ligne { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px 64px; align-items: end; margin-bottom: 36px; }
+  .f-ligne h3 { margin: 0; }
+
+  /* Deux colonnes séparées par un filet. */
+  .duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; border-top: 1px solid var(--line); }
+  .duo-col { display: grid; grid-row: span 3; grid-template-rows: subgrid; gap: 0; padding: 56px 40px 56px 0; }
+  .duo-col .f-copy { margin-bottom: 32px; }
+  .duo-col + .duo-col { padding: 56px 0 56px 40px; border-left: 1px solid var(--line); }
+  .duo-col .panel-note { min-height: 44px; }
+  #resume { scroll-margin-top: 40px; }
+  /* Le fond de scène du héros, en petit : le même halo derrière l'objet. */
+  .decor {
+    min-height: 540px; padding: 32px 24px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 24px; border: 1px solid var(--line);
+    background: radial-gradient(420px 280px at 50% 30%, rgba(60, 194, 120, .13), transparent 70%), linear-gradient(180deg, var(--bg-raise), var(--bg));
+  }
+  .decor .panel { width: 100%; max-width: 420px; }
+  .note-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
+  .note-action button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: 500 14px var(--font); cursor: pointer; }
+  .note-action button[hidden] { display: none; }
+  .note-action button .i { width: 16px; height: 16px; color: var(--green); }
+  .note-action button:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+
+  /* L'image partagée : les mesures de RecapImage.tsx, au point près. Coins
+     droits et capitales comprises, c'est l'image de l'app. */
+  .recap { width: 100%; max-width: 360px; min-height: 450px; padding: 24px 24px 20px; display: flex; flex-direction: column; background: #1A201D; color: #F1F4F0; font-family: var(--app); line-height: 1.3; box-shadow: 0 2px 4px rgba(0,0,0,.3), 0 30px 80px rgba(0,0,0,.5); }
+  .rc-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .rc-eye { font-size: 11px; font-weight: 600; letter-spacing: 1.3px; text-transform: uppercase; color: #A6AEA8; }
+  .rc-marque { font: 800 14px var(--display); color: #3CC278; }
+  .rc-titre { margin-top: 8px; font: 700 27px/31px var(--display); letter-spacing: -.4px; }
+  .rc-sous { margin-top: 2px; font-size: 12px; line-height: 16px; color: #A6AEA8; }
+  .rc-courbe { display: block; width: 100%; height: auto; overflow: visible; }
+  .recap .rc-courbe { margin: 16px 0 14px; }
+  .rc-zero { stroke: #2B3430; stroke-dasharray: 3 4; fill: none; }
+  .rc-trait { stroke: #F1F4F0; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+  .rc-courbe circle { fill: #F1F4F0; }
+  .rc-lignes { display: grid; grid-template-columns: 1fr 66px 66px; align-items: center; min-height: 28px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .rc-lignes > :not(:first-child) { text-align: right; }
+  .rc-lignes > :nth-child(2) { color: #A6AEA8; }
+  .rc-lignes b { font-weight: 700; }
+  .rc-lignes b.pos { color: #4CCB84; }
+  .rc-lignes b.neg { color: #FF7377; }
+  .rc-tetes { padding: 10px 0 4px; min-height: 0; border-top: 1px solid #2B3430; font-size: 10px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: #A6AEA8; }
+  .rc-cases { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; padding-top: 10px; border-top: 1px solid #2B3430; font-size: 11px; line-height: 15px; color: #A6AEA8; }
+  .rc-cases span, .rc-cases b { display: block; }
+  .rc-cases b { margin-top: 1px; font-size: 14px; line-height: 19px; color: #F1F4F0; font-variant-numeric: tabular-nums; }
+  .rc-sign { margin-top: auto; padding-top: 14px; font-size: 10px; color: #A6AEA8; }
+
+  /* L'écran d'une bande depuis la 3.42 : la course des nets, puis le
+     classement. */
+  .p-band .bimg { width: 44px; height: 44px; border-radius: 12px; font-size: 20px; }
+  .p-band .bnew { min-height: 40px; }
+  .course { display: block; width: 100%; height: auto; font: 12px var(--app); }
+  .course text { fill: #A6AEA8; }
+  .course path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .course-note { margin: 4px 0 14px; font-size: 13px; line-height: 18px; color: #A6AEA8; }
+  .rp { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+  .rs { flex: none; text-align: right; }
+  .rs .rn, .rs .rb { display: block; margin: 0; }
+  .rinv { margin: 0; background: none; border-style: dashed; border-color: #2B3430; }
+  .rinv .rond { flex: none; width: 36px; height: 36px; border-radius: 50%; background: rgba(60, 194, 120, .16); color: #3CC278; display: flex; align-items: center; justify-content: center; }
+  .rinv .ri b { color: #3CC278; }
+  .rinv em { font-style: normal; font-weight: 700; color: #F1F4F0; }
+  .rinv .chev { color: #A6AEA8; }
+  @media (prefers-reduced-motion: no-preference) {
+    .arme .trace { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .arme .bout { opacity: 0; }
+    .trace { transition: stroke-dashoffset 1.6s var(--ease); }
+    .bout { transition: opacity .4s var(--ease) 1.1s; }
+  }
+
+  /* Le filtre de la carte, posé au-dessus du viseur. */
+  /* Sur grand écran, la recherche se range à gauche et la légende à droite. */
+  @media (min-width: 901px) {
+    .p-map .map-search { right: auto; width: 360px; left: 12px; top: 12px; }
+    .p-map .legend { left: auto; right: 12px; top: 12px; transform: none; }
+    .p-map.side .bs { top: 12px; right: 12px; bottom: 12px; }
+  }
+  .leg-fdj { width: 13px; height: 9px; margin-right: 4px; transform: rotate(-14deg); vertical-align: -1px; overflow: visible; }
+  .frag-map svg.leg-fdj { display: inline-block; width: 13px; height: 9px; }
+  .calques { position: absolute; right: 16px; bottom: 68px; z-index: 2; display: flex; align-items: center; gap: 4px; transition: opacity .3s var(--ease); }
+  .calques-choix { display: flex; gap: 4px; }
+  .calques-choix[hidden] { display: none; }
+  .calques button { border: 0; cursor: pointer; background: #1A201D; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+  .calques-choix button { min-height: 44px; padding: 0 14px; border-radius: 999px; color: #A6AEA8; font: 600 15px var(--app); }
+  .calques-choix button[aria-checked="true"] { background: #3CC278; color: #07140B; }
+  .calques-btn { position: relative; width: 44px; height: 44px; border-radius: 50%; color: #3CC278; display: flex; align-items: center; justify-content: center; }
+  .calques-btn .i { width: 20px; height: 20px; }
+  .p-map.filtre .calques-btn::after { content: ""; position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: #3CC278; border: 1px solid #1A201D; }
+  .p-map.sans-pmu .pin:not(.fdj), .p-map.sans-pmu .chaleur, .p-map.sans-fdj .pin.fdj { display: none; }
+  .p-map.has-sel .calques { opacity: 0; pointer-events: none; }
+  .bs.fdj .bs-actions { grid-template-columns: 1fr; }
+  .bs.fdj .bs-actions .s { display: none; }
+  .bs-fdj { margin-top: 12px; }
+
+  /* Sur ordinateur, on installe avec le téléphone. */
+  .final-qr { position: relative; display: inline-flex; align-items: center; gap: 16px; margin-top: 36px; font-size: 15px; color: var(--text-2); }
+  .final-qr svg { width: 104px; height: 104px; border-radius: 12px; }
+
+  @media (max-width: 900px) {
+    .f-ligne, .duo { grid-template-columns: minmax(0, 1fr); }
+    .duo { grid-template-rows: none; }
+    .duo-col { display: block; }
+    .duo-col, .duo-col + .duo-col { padding: 44px 0; }
+    .duo-col + .duo-col { border-left: 0; border-top: 1px solid var(--line); }
+  }
+  @media (hover: none) and (max-width: 900px) { .final-qr { display: none; } }
+  @media (max-width: 560px) { .course { font-size: 16px; } }
+
   /* ---------- Écrans moyens ---------- */
 
   @media (max-width: 1080px) {
@@ -930,7 +982,7 @@
     .phone { --s: .86; }
     .frag-map { right: calc(50% + 150px); top: 236px; width: 240px; }
     .frag-map svg { height: 140px; }
-    .frag-remind { left: calc(50% + 150px); top: 372px; width: 240px; }
+    .frag-recap { left: calc(50% + 150px); top: 340px; width: 240px; }
     .toast { left: calc(50% + 150px); top: 118px; width: 300px; }
     .hint { display: none; }
   }
@@ -940,7 +992,7 @@
     .hero-top, .section-head, .feature, .feature.flip, .pledge { grid-template-columns: minmax(0, 1fr); }
     .feature.flip .f-copy { order: 0; }
     .feature { gap: 36px; }
-    .frag-map, .frag-remind { display: none; }
+    .frag-map, .frag-recap { display: none; }
     .toast { left: 50%; top: 12px; width: min(320px, calc(100% - 32px)); transform: translate(-50%, 8px) scale(.98); }
     .toast.on { transform: translate(-50%, 0); }
     .stage-phone { top: 32px; }
@@ -950,7 +1002,8 @@
   @media (max-width: 560px) {
     .nav-in { gap: 12px; }
     .nav .btn-ghost { display: none; }
-    .hero-cta .btn { width: 100%; }
+    .duo-col { gap: 24px; }
+    .decor { padding: 28px 14px; min-height: 0; }
     .stage { margin-top: 44px; height: 700px; border-radius: 20px 20px 0 0; }
     .phone { --s: .8; }
     .stage-foot { flex-direction: column; align-items: flex-start; gap: 0; }
@@ -958,7 +1011,7 @@
     .section { padding-top: 88px; }
     .section-head { margin-bottom: 40px; }
     .feature { padding: 44px 0; }
-    .p-map { height: 430px; }
+    .p-map { height: 460px; }
     .bs { max-height: 70%; }
     .bs-quick span { min-height: 48px; font-size: 11.5px; }
     /* Sur un téléphone, la légende complète couvrait le tiers de la carte
@@ -975,15 +1028,12 @@
     .p-map .legend > div:last-child { color: #A6AEA8; }
     .p-map.leg-on .legend { display: flex; }
     .p-map .legend-btn { display: inline-flex; }
-    .p-scratch { padding: 14px; }
     .final { margin-top: 100px; padding: 88px 0 96px; }
     .foot { grid-template-columns: 1fr; gap: 24px; }
   }
 
   @media (max-width: 420px) {
-    .sheet-top, .sc-head { flex-wrap: wrap; }
-    .sheet .app-title, .p-scratch .app-title, .p-band .app-title { font-size: 21px; line-height: 26px; }
-    .sheet-btns { grid-template-columns: 1fr; }
+    .p-sheet .app-title, .p-band .app-title { font-size: 21px; line-height: 26px; }
   }
 
   @media (max-width: 360px) {
@@ -1019,6 +1069,12 @@
   <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
   <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 21 8l-9 5-9-5 9-5Z"/><path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5"/></symbol>
+  <!-- Les deux points de la carte, d'après MapPinGlyphs.tsx : le trèfle d'un
+       bar PMU, le ticket d'un point de vente FDJ. Aucun n'est un logo. -->
+  <symbol id="trefle" viewBox="0 0 24 24" overflow="visible"><g fill="#fff" stroke="#fff" stroke-width="3.6"><circle cx="12" cy="6.6" r="3.7"/><circle cx="17.4" cy="12" r="3.7"/><circle cx="12" cy="17.4" r="3.7"/><circle cx="6.6" cy="12" r="3.7"/></g><path d="M13 14C14.6 17.4 16.4 19.6 19 21.6" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round"/><g fill="currentColor"><circle cx="12" cy="6.6" r="3.7"/><circle cx="17.4" cy="12" r="3.7"/><circle cx="12" cy="17.4" r="3.7"/><circle cx="6.6" cy="12" r="3.7"/></g><path d="M13 14C14.6 17.4 16.4 19.6 19 21.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 9v6M9 12h6" stroke="#fff" stroke-linecap="round"/></symbol>
+  <symbol id="ticket-fdj" viewBox="0 0 24 16" overflow="visible"><path d="M1 1h22v4.2a2.8 2.8 0 0 0 0 5.6V15H1v-4.2a2.8 2.8 0 0 0 0-5.6Z" fill="#A6AEA8" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.5 3.5h9v9h-9Z" fill="#0F1311" opacity=".35"/><path d="M16 2.6v10.8" stroke="#0F1311" stroke-width="1.1" stroke-dasharray="1.1 1.3"/></symbol>
   <symbol id="t-map" viewBox="0 0 24 24"><path d="M12 2a7.5 7.5 0 0 0-7.5 7.5c0 5.3 6.2 11.6 6.9 12.2a.9.9 0 0 0 1.2 0c.7-.6 6.9-6.9 6.9-12.2A7.5 7.5 0 0 0 12 2z"/><circle cx="12" cy="9.5" r="2.6" fill="#252D29"/></symbol>
   <symbol id="t-sess" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><circle cx="8" cy="12" r="1.6" fill="#252D29"/><circle cx="12" cy="12" r="1.6" fill="#252D29"/><circle cx="16" cy="12" r="1.6" fill="#252D29"/></symbol>
   <symbol id="t-tick" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5V10a2 2 0 0 0 0 4v3.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5V14a2 2 0 0 0 0-4z"/></symbol>
@@ -1038,7 +1094,7 @@
     </nav>
     <div class="nav-cta">
       <a class="langue" href="/" hreflang="fr" lang="fr" aria-label="FR : version française">FR</a>
-      <a class="btn btn-light" href="#rejoindre"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
+      <a class="btn btn-light" id="navDl" href="#rejoindre"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
     </div>
   </div>
 </header>
@@ -1048,14 +1104,14 @@
   <!-- ============ Héros ============ -->
   <section class="hero" aria-labelledby="titre">
     <div class="wrap">
-      <a class="annonce rv" id="annonce" href="#avent"><b>New</b><span>The Advent calendar, 1 to 24 December</span><svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></a>
+      <a class="annonce rv" id="annonce" href="#resume"><b>New</b><span>Share the night as an image</span><svg class="i" aria-hidden="true"><use href="#i-arrow-r"/></svg></a>
       <div class="hero-top">
         <h1 id="titre" class="rv">Dooka keeps score for your crew.</h1>
         <div class="hero-side">
           <p class="hero-sub rv" style="--d:.08s"><strong>Tickets logged, sessions tracked, results compared.</strong> Your crew and your bar in the same app.</p>
           <div class="hero-cta rv" style="--d:.16s">
-            <a class="btn btn-light btn-lg" href="https://apps.apple.com/app/id6800086056"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>App Store</a>
-            <a class="btn btn-light btn-lg" href="https://play.google.com/store/apps/details?id=fr.dooka.app"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Google Play</a>
+            <a class="store" href="https://apps.apple.com/app/id6800086056"><img src="/assets/badges/app-store-en.svg" width="150" height="50" alt="Download on the App Store" /></a>
+            <a class="store store-gp" href="https://play.google.com/store/apps/details?id=fr.dooka.app"><img src="/assets/badges/google-play-en.webp" width="168" height="50" alt="Get it on Google Play" /></a>
           </div>
           <p class="hero-meta rv" style="--d:.22s">
             <span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Free</span>
@@ -1076,28 +1132,25 @@
               <path d="M-10 136C60 116 120 146 180 126S260 86 310 100" fill="none" stroke="#0E2A38" stroke-width="12"/>
               <g stroke="#1F2723" fill="none"><path d="M-10 56 310 44M70-10l14 210M210-10l18 210M-10 168l320-10" stroke-width="7"/><path d="M-10 106 310 112M140-10l-6 210" stroke-width="4"/></g>
               <path d="M-10 82 310 66" stroke="#2C3530" stroke-width="9" fill="none"/>
-              <circle class="halo-pulse" cx="150" cy="96" r="12" fill="rgba(242,84,27,.30)"/>
-              <circle cx="150" cy="96" r="18" fill="rgba(242,84,27,.30)" stroke="rgba(242,84,27,.85)" stroke-width="1.5"/>
-              <circle cx="96" cy="150" r="14" fill="rgba(14,107,79,.22)" stroke="rgba(14,107,79,.62)" stroke-width="1.5"/>
+              <circle class="halo-pulse" cx="150" cy="90" r="14" fill="rgba(242,84,27,.30)"/>
+              <circle cx="150" cy="90" r="21" fill="rgba(242,84,27,.30)" stroke="rgba(242,84,27,.85)" stroke-width="1.5"/>
+              <circle cx="96" cy="144" r="18" fill="rgba(14,107,79,.22)" stroke="rgba(14,107,79,.62)" stroke-width="1.5"/>
             </g>
-            <g class="pin" data-bar="narval" role="button" tabindex="0"><circle class="hit" cx="60" cy="58" r="16"/><circle class="dot" cx="60" cy="58" r="6" fill="#FF7377" stroke="#fff" stroke-width="2"/></g>
-            <g class="pin" data-bar="longchamp" role="button" tabindex="0"><circle class="hit" cx="236" cy="140" r="16"/><circle class="dot" cx="236" cy="140" r="6" fill="#FF7377" stroke="#fff" stroke-width="2"/></g>
-            <g class="pin" data-bar="sporting" role="button" tabindex="0"><circle class="hit" cx="96" cy="150" r="16"/><circle class="dot" cx="96" cy="150" r="6" fill="#3CC278" stroke="#fff" stroke-width="2"/></g>
-            <g class="pin" data-bar="sports" role="button" tabindex="0"><circle class="hit" cx="204" cy="60" r="16"/><circle class="dot" cx="204" cy="60" r="6" fill="#2E7CF6" stroke="#fff" stroke-width="2"/></g>
-            <g class="pin" data-bar="weekend" role="button" tabindex="0"><circle class="hit" cx="268" cy="92" r="16"/><circle class="dot" cx="268" cy="92" r="6" fill="#2E7CF6" stroke="#fff" stroke-width="2"/></g>
-            <g class="pin" data-bar="balto" role="button" tabindex="0">
-              <circle class="hit" cx="150" cy="90" r="20"/>
-              <circle class="dot" cx="150" cy="96" r="6" fill="#FF7377" stroke="#fff" stroke-width="2"/>
-              <g transform="translate(150 74)"><g class="bubble-in"><rect x="-11" y="-14" width="22" height="16" rx="7" fill="#FF7377" stroke="#0F1311"/><path d="M-5 2 0 7 5 2z" fill="#FF7377"/><text class="count-balto" y="-2" text-anchor="middle" font-size="10" font-weight="700" fill="#07140B" font-family="system-ui, sans-serif">12</text></g></g>
-            </g>
+            <g class="pin fdj" data-bar="presse" role="button" tabindex="0"><circle class="hit" cx="112" cy="58" r="14"/><circle class="sel-ring" cx="112" cy="58" r="17"/><g class="dot" data-x="112" data-y="67"><use href="#ticket-fdj" x="101" y="50.7" width="22" height="14.6" transform="rotate(-14 112 58)"/></g></g>
+            <g class="pin" data-bar="narval" role="button" tabindex="0"><circle class="hit" cx="52" cy="67.6" r="16"/><circle class="sel-ring" cx="52" cy="67.6" r="15.8"/><g class="dot" data-x="52" data-y="76" style="color:#FF7377"><use href="#trefle" x="41" y="56.7" width="22" height="22"/></g></g>
+            <g class="pin" data-bar="longchamp" role="button" tabindex="0"><circle class="hit" cx="236" cy="141.6" r="16"/><circle class="sel-ring" cx="236" cy="141.6" r="15.8"/><g class="dot" data-x="236" data-y="150" style="color:#FF7377"><use href="#trefle" x="225" y="130.7" width="22" height="22"/></g></g>
+            <g class="pin" data-bar="sporting" role="button" tabindex="0"><circle class="hit" cx="96" cy="143.6" r="16"/><circle class="sel-ring" cx="96" cy="143.6" r="15.8"/><g class="dot" data-x="96" data-y="152" style="color:#3CC278"><use href="#trefle" x="85" y="132.7" width="22" height="22"/></g></g>
+            <g class="pin" data-bar="sports" role="button" tabindex="0"><circle class="hit" cx="206" cy="59.6" r="16"/><circle class="sel-ring" cx="206" cy="59.6" r="15.8"/><g class="dot" data-x="206" data-y="68" style="color:#2E7CF6"><use href="#trefle" x="195" y="48.7" width="22" height="22"/></g></g>
+            <g class="pin" data-bar="weekend" role="button" tabindex="0"><circle class="hit" cx="270" cy="91.6" r="16"/><circle class="sel-ring" cx="270" cy="91.6" r="15.8"/><g class="dot" data-x="270" data-y="100" style="color:#2E7CF6"><use href="#trefle" x="259" y="80.7" width="22" height="22"/></g></g>
+            <g class="pin" data-bar="balto" role="button" tabindex="0"><circle class="hit" cx="150" cy="89.6" r="20"/><circle class="sel-ring" cx="150" cy="89.6" r="15.8"/><g class="dot" data-x="150" data-y="98" style="color:#FF7377"><use href="#trefle" x="139" y="78.7" width="22" height="22"/></g><g transform="translate(165.8 75.6)"><g class="bubble-in"><rect x="-11" y="-8" width="22" height="16" rx="8" fill="#0F1311" stroke="#FF7377" stroke-width="1.5"/><text class="count-balto" y="3.8" text-anchor="middle" font-size="11" font-weight="700" fill="#F1F4F0" font-family="system-ui, sans-serif">12</text></g></g></g>
           </svg>
-          <div class="mini-legend" aria-hidden="true"><span><i style="background:#FF7377"></i>PMU</span><span><i style="background:#2E7CF6"></i>unverified</span><span><i style="background:#3CC278"></i>played here</span></div>
+          <div class="mini-legend" aria-hidden="true"><span><i style="background:#FF7377"></i>PMU</span><span><i style="background:#2E7CF6"></i>unverified</span><span><i style="background:#3CC278"></i>played here</span><span><svg class="leg-fdj" viewBox="0 0 24 16"><use href="#ticket-fdj"/></svg>FDJ</span></div>
           <div class="mini-card" id="miniCard"><div class="tx"><b id="miniNom"></b><span id="miniLigne"></span></div><button type="button" id="miniOuvrir">See the page</button></div>
         </div>
-        <div class="frag frag-remind" aria-hidden="true">
-          <div class="txt"><b>Time reminder</b><span>Every 30 minutes</span></div>
-          <span class="switch"></span>
-        </div>
+        <!-- Le résumé de la soirée se dessine à mesure que la démo avance. -->
+        <a class="frag frag-recap" href="#resume"><span class="fr-l"><b>The night’s summary</b><span id="frQuand"></span></span>
+          <svg class="rc-courbe" viewBox="0 0 312 48" aria-hidden="true"><path class="rc-zero" data-zero=""/><path class="rc-trait" data-trait=""/><circle r="3.5" data-bout=""/></svg>
+          <span class="fr-p"><span>Table</span><b id="frNet"></b></span></a>
         <div class="frag toast" id="toast" aria-hidden="true"><span class="dot"><svg class="i"><use href="#i-ticket"/></svg></span><div class="tx"><b id="toastT"></b><span id="toastS"></span></div><span class="amt" id="toastA"></span></div>
         <p class="hint" id="hint" aria-hidden="true">Try “Add a ticket”, then “Stats”<svg viewBox="0 0 48 16"><path d="M2 5c14 0 28 2 42 7"/><path d="M37 15l7-3-3-6"/></svg></p>
 
@@ -1175,190 +1228,171 @@
     </div>
   </section>
 
-  <!-- ============ Calendrier de l'Avent (décembre 2026) ============
-       Même contenu que l'onglet Avent de l'app (3.29) et sa notification
-       du matin (3.30). Ticket de la démo choisi HORS du programme réel,
-       pour ne rien dévoiler des jours à venir. Retiré par le script au
-       1er janvier ; à supprimer du fichier ensuite. -->
-  <section class="section avent" id="avent" aria-labelledby="avent-t">
-    <div class="wrap">
-      <div class="feature">
-        <div class="f-copy rv">
-          <p class="kicker">1 to 24 December</p>
-          <h2 id="avent-t">The community’s Advent calendar.</h2>
-          <p>Every day, the same ticket for everyone. Scratch it if you feel like it, or just see what it gave everyone else. On the 25th, the recap with your friends.</p>
-          <p class="garde">Nothing’s required: a morning notification only if you ask for it, and everything goes quiet during a break.</p>
-          <div class="hero-cta">
-            <a class="btn btn-light btn-lg" href="https://apps.apple.com/app/id6800086056"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>App Store</a>
-            <a class="btn btn-light btn-lg" href="https://play.google.com/store/apps/details?id=fr.dooka.app"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Google Play</a>
-          </div>
-        </div>
-        <div class="av-col rv" style="--d:.1s">
-          <div class="av-notif" role="img" aria-label="Notification: Advent calendar, door 7: Solitaire">
-            <svg class="jeton" aria-hidden="true"><use href="#jeton"/></svg>
-            <div class="tx"><span class="h"><span>Dooka</span><span>10:00</span></span><b>Advent calendar</b>Door 7: Solitaire.</div>
-          </div>
-          <div class="panel p-avent" role="img" aria-label="Advent tab screen: ticket of the day Solitaire at €2, 46 people scratched it, 8 winners, biggest win €20">
-            <p class="av-t">Advent calendar</p>
-            <div class="av-d">Monday 7 December · day 7 of 24</div>
-            <div class="av-card">
-              <div class="av-ticket">
-                <div class="av-photo" aria-hidden="true">S</div>
-                <div><div class="av-note">Ticket of the day</div><div class="av-nom">Solitaire</div><div class="av-prix">€2</div></div>
-              </div>
-              <div class="av-btn">I scratched</div>
-            </div>
-            <p class="av-label">The community today</p>
-            <div class="av-card av-chiffres">
-              <div><b>46</b><span>scratched it</span></div>
-              <div><b>8</b><span>winners</span></div>
-              <div><b>€20</b><span>biggest win</span></div>
-            </div>
-          </div>
-          <p class="panel-note">Demo: made-up figures. Each day’s ticket is revealed on the day.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ============ Fonctions ============ -->
   <section class="section" id="fonctions" aria-labelledby="fonctions-t">
     <div class="wrap">
       <div class="section-head rv">
         <h2 id="fonctions-t">Everything you need for a night at the bar.</h2>
+        <p>The map to get there, the logbook while you’re at it, the summary after.</p>
       </div>
 
-      <div class="feature">
-        <div class="f-copy rv">
+      <!-- La carte, sur toute la largeur : c'est l'écran qu'on ouvre en premier. -->
+      <div class="bloc">
+        <div class="f-copy f-ligne rv">
           <h3>Find the bar where it’s happening.</h3>
-          <p>The PMU bars around you, and the ones where people are playing tonight.</p>
+          <p>A clover is a PMU bar. A little ticket is an FDJ outlet. Orange means someone’s scratching right now.</p>
         </div>
         <div class="rv" style="--d:.1s">
-          <!-- La carte se touche : chaque point ouvre la fiche du bar, avec ce
-               qu'en montre l'app (PmuPlaceSheet). Les fiches sont dans le
-               script, à BARS ; les points restent écrits ici pour que la
-               carte s'affiche même sans lui. -->
-          <div class="panel p-map" id="carte" role="group" aria-label="Demo of the Map tab: tap a bar to open its page">
-            <svg class="map" viewBox="0 0 700 460" preserveAspectRatio="xMidYMid slice">
-              <rect class="map-bg" x="-400" y="-400" width="1500" height="1260" fill="#111614"/>
+          <!-- La carte se touche : chaque point ouvre la fiche du lieu, avec ce
+               qu'en montre l'app (PmuPlaceSheet, FdjPlaceSheet). Les fiches
+               sont dans le script, à BARS ; les points restent écrits ici pour
+               que la carte s'affiche même sans lui. -->
+          <div class="panel p-map" id="carte" role="group" aria-label="Demo of the Map tab: tap a bar or an FDJ outlet to open its page">
+            <svg class="map" viewBox="-150 -20 1000 500" preserveAspectRatio="xMidYMid slice">
+              <rect class="map-bg" x="-700" y="-400" width="2100" height="1260" fill="#111614"/>
               <g id="world">
                 <g aria-hidden="true">
                   <path d="M420 30h170v110H420zM40 70h120v80H40zM-200 400h150v120h-150zM760 290h150v110H760z" fill="#12241A"/>
-                  <path d="M-320 345C-200 330-110 318-20 300C120 260 230 330 360 286S560 200 720 230S900 280 1020 262" fill="none" stroke="#0E2A38" stroke-width="26"/>
+                  <path d="M-620 372C-500 372-420 352-320 345C-200 330-110 318-20 300C120 260 230 330 360 286S560 200 720 230S900 280 1020 262S1240 230 1320 236" fill="none" stroke="#0E2A38" stroke-width="26"/>
                   <g stroke="#1C2420" fill="none" stroke-linecap="round">
-                    <path d="M-310 47L1010 17M194-310L216 770M504-310L562 770M52-310L80 770M-310 352L1010 341M398-310L370 770" stroke-width="5"/>
-                    <path d="M-310 420L1010 376M105-310L159 770M435-310L489 770M611-310L679 770M-310 225L1010 247" stroke-width="10"/>
+                    <path d="M-610 54L1310 10M194-310L216 770M504-310L562 770M52-310L80 770M-610 355L1310 339M398-310L370 770M-110-310L-90 770M720-310L770 770" stroke-width="5"/>
+                    <path d="M-610 430L1310 366M105-310L159 770M435-310L489 770M611-310L679 770M-610 220L1310 252M-250-310L-196 770M880-310L930 770" stroke-width="10"/>
                   </g>
-                  <g stroke="#2A332F" fill="none" stroke-width="13"><path d="M-310 188L1010 108M220-310L280-10c30 150 76 260 100 480l16 300"/></g>
+                  <g stroke="#2A332F" fill="none" stroke-width="13"><path d="M-610 206L1310 90M220-310L280-10c30 150 76 260 100 480l16 300"/></g>
                   <g font-family="system-ui, sans-serif">
-                    <text x="300" y="262" font-size="15" font-weight="700" fill="#8C958F">Town centre</text>
-                    <text x="440" y="150" font-size="11" fill="#5C8A6A">Park</text>
+                    <text x="296" y="268" font-size="15" font-weight="700" fill="#8C958F">Town centre</text>
+                    <text x="440" y="122" font-size="11" fill="#5C8A6A">Park</text>
                   </g>
-                  <circle class="halo-pulse" cx="352" cy="214" r="14" fill="rgba(242,84,27,.30)"/>
-                  <circle cx="352" cy="214" r="18" fill="rgba(242,84,27,.30)" stroke="rgba(242,84,27,.85)" stroke-width="2"/>
-                  <circle cx="104" cy="306" r="15" fill="rgba(14,107,79,.22)" stroke="rgba(14,107,79,.62)" stroke-width="2"/>
+                  <g class="chaleur">
+                    <circle class="halo-pulse" cx="352" cy="206" r="16" fill="rgba(242,84,27,.30)"/>
+                    <circle cx="352" cy="206" r="24" fill="rgba(242,84,27,.30)" stroke="rgba(242,84,27,.85)" stroke-width="2"/>
+                    <circle cx="104" cy="298" r="22" fill="rgba(14,107,79,.22)" stroke="rgba(14,107,79,.62)" stroke-width="2"/>
+                  </g>
                 </g>
-                <g class="pin" data-bar="narval" role="button" tabindex="0"><g class="pin-in" style="--pd:.12s"><circle class="hit" cx="160" cy="160" r="20"/><circle class="sel-ring" cx="160" cy="160" r="15"/><circle class="dot" cx="160" cy="160" r="7" fill="#FF7377" stroke="#fff" stroke-width="2"/></g></g>
-                <g class="pin" data-bar="boncoin" role="button" tabindex="0"><g class="pin-in" style="--pd:.3s"><circle class="hit" cx="250" cy="370" r="20"/><circle class="sel-ring" cx="250" cy="370" r="15"/><circle class="dot" cx="250" cy="370" r="7" fill="#FF7377" stroke="#fff" stroke-width="2"/></g></g>
-                <g class="pin" data-bar="diplomate" role="button" tabindex="0"><g class="pin-in" style="--pd:.36s"><circle class="hit" cx="640" cy="180" r="20"/><circle class="sel-ring" cx="640" cy="180" r="15"/><circle class="dot" cx="640" cy="180" r="7" fill="#FF7377" stroke="#fff" stroke-width="2"/></g></g>
-                <g class="pin" data-bar="sports" role="button" tabindex="0"><g class="pin-in" style="--pd:.18s"><circle class="hit" cx="210" cy="250" r="20"/><circle class="sel-ring" cx="210" cy="250" r="15"/><circle class="dot" cx="210" cy="250" r="7" fill="#2E7CF6" stroke="#fff" stroke-width="2"/></g></g>
-                <g class="pin" data-bar="weekend" role="button" tabindex="0"><g class="pin-in" style="--pd:.24s"><circle class="hit" cx="560" cy="250" r="20"/><circle class="sel-ring" cx="560" cy="250" r="15"/><circle class="dot" cx="560" cy="250" r="7" fill="#2E7CF6" stroke="#fff" stroke-width="2"/></g></g>
-                <g class="pin" data-bar="escale" role="button" tabindex="0"><g class="pin-in" style="--pd:.42s"><circle class="hit" cx="600" cy="380" r="20"/><circle class="sel-ring" cx="600" cy="380" r="15"/><circle class="dot" cx="600" cy="380" r="7" fill="#2E7CF6" stroke="#fff" stroke-width="2"/></g></g>
-                <g class="pin" data-bar="sporting" role="button" tabindex="0"><g class="pin-in" style="--pd:.08s">
-                  <circle class="hit" cx="104" cy="300" r="22"/><circle class="sel-ring" cx="104" cy="306" r="15"/><circle class="dot" cx="104" cy="306" r="7" fill="#3CC278" stroke="#fff" stroke-width="2"/>
-                  <g transform="translate(104 282)"><g class="bubble-in"><rect x="-10" y="-16" width="20" height="18" rx="8" fill="#3CC278" stroke="#0F1311"/><path d="M-5 2 0 9 5 2z" fill="#3CC278"/><text y="-3" text-anchor="middle" font-size="11" font-weight="700" fill="#07140B" font-family="system-ui, sans-serif">4</text></g></g>
-                </g></g>
-                <g class="pin" data-bar="longchamp" role="button" tabindex="0"><g class="pin-in" style="--pd:.2s">
-                  <circle class="hit" cx="470" cy="324" r="22"/><circle class="sel-ring" cx="470" cy="330" r="15"/><circle class="dot" cx="470" cy="330" r="7" fill="#FF7377" stroke="#fff" stroke-width="2"/>
-                  <g transform="translate(470 306)"><g class="bubble-in"><rect x="-10" y="-16" width="20" height="18" rx="8" fill="#FF7377" stroke="#0F1311"/><path d="M-5 2 0 9 5 2z" fill="#FF7377"/><text y="-3" text-anchor="middle" font-size="11" font-weight="700" fill="#07140B" font-family="system-ui, sans-serif">3</text></g></g>
-                </g></g>
-                <g class="pin" data-bar="balto" role="button" tabindex="0"><g class="pin-in" style="--pd:0s">
-                  <circle class="hit" cx="352" cy="206" r="24"/><circle class="sel-ring" cx="352" cy="214" r="15"/><circle class="dot" cx="352" cy="214" r="7" fill="#FF7377" stroke="#fff" stroke-width="2"/>
-                  <g transform="translate(352 189)"><g class="bubble-in"><rect x="-13" y="-16" width="26" height="18" rx="8" fill="#FF7377" stroke="#0F1311"/><path d="M-5 2 0 9 5 2z" fill="#FF7377"/><text class="count-balto" y="-3" text-anchor="middle" font-size="11" font-weight="700" fill="#07140B" font-family="system-ui, sans-serif">12</text></g></g>
-                </g></g>
+                <g class="pin fdj" data-bar="tabac" role="button" tabindex="0"><g class="pin-in" style="--pd:0.5s"><circle class="hit" cx="436" cy="214" r="20"/><circle class="sel-ring" cx="436" cy="214" r="17"/><g class="dot" data-x="436" data-y="223"><use href="#ticket-fdj" x="425" y="206.7" width="22" height="14.6" transform="rotate(-14 436 214)"/></g></g></g>
+                <g class="pin fdj" data-bar="presse" role="button" tabindex="0"><g class="pin-in" style="--pd:0.46s"><circle class="hit" cx="268" cy="146" r="20"/><circle class="sel-ring" cx="268" cy="146" r="17"/><g class="dot" data-x="268" data-y="155"><use href="#ticket-fdj" x="257" y="138.7" width="22" height="14.6" transform="rotate(-14 268 146)"/></g></g></g>
+                <g class="pin fdj" data-bar="kiosque" role="button" tabindex="0"><g class="pin-in" style="--pd:0.54s"><circle class="hit" cx="22" cy="214" r="20"/><circle class="sel-ring" cx="22" cy="214" r="17"/><g class="dot" data-x="22" data-y="223"><use href="#ticket-fdj" x="11" y="206.7" width="22" height="14.6" transform="rotate(-14 22 214)"/></g></g></g>
+                <g class="pin fdj" data-bar="gare" role="button" tabindex="0"><g class="pin-in" style="--pd:0.58s"><circle class="hit" cx="706" cy="330" r="20"/><circle class="sel-ring" cx="706" cy="330" r="17"/><g class="dot" data-x="706" data-y="339"><use href="#ticket-fdj" x="695" y="322.7" width="22" height="14.6" transform="rotate(-14 706 330)"/></g></g></g>
+                <g class="pin fdj" data-bar="halles" role="button" tabindex="0"><g class="pin-in" style="--pd:0.62s"><circle class="hit" cx="528" cy="176" r="20"/><circle class="sel-ring" cx="528" cy="176" r="17"/><g class="dot" data-x="528" data-y="185"><use href="#ticket-fdj" x="517" y="168.7" width="22" height="14.6" transform="rotate(-14 528 176)"/></g></g></g>
+                <g class="pin" data-bar="narval" role="button" tabindex="0"><g class="pin-in" style="--pd:0.12s"><circle class="hit" cx="160" cy="156.1" r="22"/><circle class="sel-ring" cx="160" cy="156.1" r="18.7"/><g class="dot" data-x="160" data-y="166" style="color:#FF7377"><use href="#trefle" x="147" y="143.1" width="26" height="26"/></g></g></g>
+                <g class="pin" data-bar="boncoin" role="button" tabindex="0"><g class="pin-in" style="--pd:0.3s"><circle class="hit" cx="250" cy="366.1" r="22"/><circle class="sel-ring" cx="250" cy="366.1" r="18.7"/><g class="dot" data-x="250" data-y="376" style="color:#FF7377"><use href="#trefle" x="237" y="353.1" width="26" height="26"/></g></g></g>
+                <g class="pin" data-bar="diplomate" role="button" tabindex="0"><g class="pin-in" style="--pd:0.36s"><circle class="hit" cx="660" cy="166.1" r="22"/><circle class="sel-ring" cx="660" cy="166.1" r="18.7"/><g class="dot" data-x="660" data-y="176" style="color:#FF7377"><use href="#trefle" x="647" y="153.1" width="26" height="26"/></g></g></g>
+                <g class="pin" data-bar="sports" role="button" tabindex="0"><g class="pin-in" style="--pd:0.18s"><circle class="hit" cx="212" cy="244.1" r="22"/><circle class="sel-ring" cx="212" cy="244.1" r="18.7"/><g class="dot" data-x="212" data-y="254" style="color:#2E7CF6"><use href="#trefle" x="199" y="231.1" width="26" height="26"/></g></g></g>
+                <g class="pin" data-bar="weekend" role="button" tabindex="0"><g class="pin-in" style="--pd:0.24s"><circle class="hit" cx="584" cy="296.1" r="22"/><circle class="sel-ring" cx="584" cy="296.1" r="18.7"/><g class="dot" data-x="584" data-y="306" style="color:#2E7CF6"><use href="#trefle" x="571" y="283.1" width="26" height="26"/></g></g></g>
+                <g class="pin" data-bar="escale" role="button" tabindex="0"><g class="pin-in" style="--pd:0.42s"><circle class="hit" cx="606" cy="382.1" r="22"/><circle class="sel-ring" cx="606" cy="382.1" r="18.7"/><g class="dot" data-x="606" data-y="392" style="color:#2E7CF6"><use href="#trefle" x="593" y="369.1" width="26" height="26"/></g></g></g>
+                <g class="pin" data-bar="sporting" role="button" tabindex="0"><g class="pin-in" style="--pd:0.08s"><circle class="hit" cx="104" cy="298.1" r="22"/><circle class="sel-ring" cx="104" cy="298.1" r="18.7"/><g class="dot" data-x="104" data-y="308" style="color:#3CC278"><use href="#trefle" x="91" y="285.1" width="26" height="26"/></g><g transform="translate(122.7 281.5)"><g class="bubble-in"><rect x="-8.5" y="-8" width="17" height="16" rx="8" fill="#0F1311" stroke="#3CC278" stroke-width="1.5"/><text y="3.8" text-anchor="middle" font-size="11" font-weight="700" fill="#F1F4F0" font-family="system-ui, sans-serif">4</text></g></g></g></g>
+                <g class="pin" data-bar="longchamp" role="button" tabindex="0"><g class="pin-in" style="--pd:0.2s"><circle class="hit" cx="470" cy="328.1" r="22"/><circle class="sel-ring" cx="470" cy="328.1" r="18.7"/><g class="dot" data-x="470" data-y="338" style="color:#FF7377"><use href="#trefle" x="457" y="315.1" width="26" height="26"/></g><g transform="translate(488.7 311.5)"><g class="bubble-in"><rect x="-8.5" y="-8" width="17" height="16" rx="8" fill="#0F1311" stroke="#FF7377" stroke-width="1.5"/><text y="3.8" text-anchor="middle" font-size="11" font-weight="700" fill="#F1F4F0" font-family="system-ui, sans-serif">3</text></g></g></g></g>
+                <g class="pin" data-bar="balto" role="button" tabindex="0"><g class="pin-in" style="--pd:0s"><circle class="hit" cx="352" cy="206.1" r="26"/><circle class="sel-ring" cx="352" cy="206.1" r="18.7"/><g class="dot" data-x="352" data-y="216" style="color:#FF7377"><use href="#trefle" x="339" y="193.1" width="26" height="26"/></g><g transform="translate(370.7 189.5)"><g class="bubble-in"><rect x="-11" y="-8" width="22" height="16" rx="8" fill="#0F1311" stroke="#FF7377" stroke-width="1.5"/><text class="count-balto" y="3.8" text-anchor="middle" font-size="11" font-weight="700" fill="#F1F4F0" font-family="system-ui, sans-serif">12</text></g></g></g></g>
               </g>
             </svg>
-            <div class="map-search" aria-hidden="true">Search for a town, a bar…</div>
+            <div class="map-search" aria-hidden="true">A town, a bar… (e.g. Lyon)</div>
             <!-- Visuel seulement : chaque point dit déjà son état dans son
                  libellé, d'où aria-hidden et tabindex -1. -->
             <button class="legend-btn" id="legendeBtn" type="button" aria-hidden="true" tabindex="-1"><i style="background:#FF7377"></i><i style="background:#2E7CF6"></i><i style="background:#3CC278"></i>Key</button>
             <div class="legend" aria-hidden="true">
-              <div><span><i style="background:#FF7377"></i>PMU</span><span><i style="background:#2E7CF6"></i>unverified</span><span><i style="background:#3CC278"></i>played here</span></div>
+              <div><span><i style="background:#FF7377"></i>PMU</span><span><i style="background:#2E7CF6"></i>unverified</span><span><i style="background:#3CC278"></i>played here</span><span><svg class="leg-fdj" viewBox="0 0 24 16"><use href="#ticket-fdj"/></svg>FDJ</span></div>
               <div><span><i class="ring2" style="border-color:#F2541B"></i>scratching now</span><span><i class="ring2" style="border-color:#0E6B4F"></i>scratched today</span></div>
               <div>The number: tickets scratched here in the last 30 days</div>
             </div>
-            <p class="map-hint" aria-hidden="true"><svg class="i"><use href="#i-pin"/></svg>Tap a bar</p>
+            <p class="map-hint" aria-hidden="true"><svg class="i"><use href="#i-pin"/></svg>Tap a clover or a ticket</p>
+            <!-- Le filtre de la carte (MapLayersButton). -->
+            <div class="calques" id="calques">
+              <span class="calques-choix" id="calquesChoix" hidden>
+                <button type="button" role="switch" aria-checked="true" data-c="pmu">PMU</button>
+                <button type="button" role="switch" aria-checked="true" data-c="fdj">FDJ</button>
+              </span>
+              <button class="calques-btn" id="calquesBtn" type="button" aria-expanded="false" aria-controls="calquesChoix" aria-label="Choose what the map shows"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg></button>
+            </div>
             <button class="map-locate" id="viseur" type="button" aria-label="Recentre the map"><svg class="i" aria-hidden="true"><use href="#i-locate"/></svg></button>
-            <div class="bs" id="fiche" role="region" aria-label="Bar page">
+            <div class="bs" id="fiche" role="region" aria-label="Place page">
               <div class="bs-body" id="ficheCorps"></div>
               <div class="bs-actions"><button class="p" type="button" id="ficheGratte">I scratched here</button><button class="s" type="button" id="ficheSession">Group session</button></div>
             </div>
             <p class="sr" aria-live="polite" id="carteAnnonce"></p>
           </div>
-          <p class="panel-note">Demo: made-up bars and figures.</p>
+          <p class="panel-note">Demo: made-up places and figures.</p>
         </div>
       </div>
 
-      <div class="feature flip">
-        <div class="f-copy rv">
-          <h3>Log a ticket in a few taps.</h3>
-          <p>The ticket, what it won, Save. Your net result is what you won minus what you staked. Nothing else.</p>
-        </div>
-        <div class="rv" style="--d:.1s">
-          <div class="panel p-sheet" id="gratte" role="group" aria-label="Demo of logging a ticket after “I scratched here”">
-            <div class="grab" aria-hidden="true"></div>
-            <div class="sh-head"><b class="app-title" id="shTitle">Which ticket?</b><button class="sh-cancel" id="shCancel" type="button">Cancel</button></div>
-            <p class="sh-sub" id="shSub">Pick the ticket you scratched.</p>
-            <div class="gauge" aria-hidden="true"><i class="on"></i><i id="g2"></i></div>
-            <div id="step1">
-              <div class="chips" role="radiogroup" aria-label="Price" id="prix">
-                <button class="chip" type="button" role="radio" aria-checked="true" data-p="0">All</button>
-                <button class="chip" type="button" role="radio" aria-checked="false" data-p="1">€1</button>
-                <button class="chip" type="button" role="radio" aria-checked="false" data-p="2">€2</button>
-                <button class="chip" type="button" role="radio" aria-checked="false" data-p="5">€5</button>
+      <div class="duo">
+        <div class="duo-col">
+          <div class="f-copy rv">
+            <h3>Log a ticket in a few taps.</h3>
+            <p>The ticket, what it won, Save. On your own, there’s no need to open a session.</p>
+          </div>
+          <div class="decor rv" style="--d:.1s">
+            <div class="panel p-sheet" id="gratte" role="group" aria-label="Demo of logging a ticket after “I scratched it”">
+              <div class="grab" aria-hidden="true"></div>
+              <div class="sh-head"><b class="app-title" id="shTitle">Which ticket?</b><button class="sh-cancel" id="shCancel" type="button">Cancel</button></div>
+              <p class="sh-sub" id="shSub">Pick the ticket you scratched.</p>
+              <div class="gauge" aria-hidden="true"><i class="on"></i><i id="g2"></i></div>
+              <div id="step1">
+                <div class="chips" role="radiogroup" aria-label="Price" id="prix">
+                  <button class="chip" type="button" role="radio" aria-checked="true" data-p="0">All</button>
+                  <button class="chip" type="button" role="radio" aria-checked="false" data-p="1">€1</button>
+                  <button class="chip" type="button" role="radio" aria-checked="false" data-p="2">€2</button>
+                  <button class="chip" type="button" role="radio" aria-checked="false" data-p="5">€5</button>
+                </div>
+                <div class="list tlist" id="tlist">
+                  <button class="trow" type="button" data-k="astro" data-p="2"><span class="th" aria-hidden="true"><svg class="i"><use href="#i-ticket"/></svg></span><b>Astro</b><span class="pill">€2</span></button>
+                  <button class="trow" type="button" data-k="banco" data-p="1"><span class="th" aria-hidden="true"><svg class="i"><use href="#i-ticket"/></svg></span><b>Banco</b><span class="pill">€1</span></button>
+                  <button class="trow" type="button" data-k="cash" data-p="5"><span class="th" aria-hidden="true"><svg class="i"><use href="#i-ticket"/></svg></span><b>Cash</b><span class="pill">€5</span></button>
+                </div>
               </div>
-              <div class="list tlist" id="tlist">
-                <button class="trow" type="button" data-k="astro" data-p="2"><span class="th" aria-hidden="true"><svg class="i"><use href="#i-ticket"/></svg></span><b>Astro</b><span class="pill">€2</span></button>
-                <button class="trow" type="button" data-k="banco" data-p="1"><span class="th" aria-hidden="true"><svg class="i"><use href="#i-ticket"/></svg></span><b>Banco</b><span class="pill">€1</span></button>
-                <button class="trow" type="button" data-k="cash" data-p="5"><span class="th" aria-hidden="true"><svg class="i"><use href="#i-ticket"/></svg></span><b>Cash</b><span class="pill">€5</span></button>
+              <div id="step2" hidden>
+                <div class="pcard" id="pcard"><span class="ini" style="background:#1B2E4F;color:#9FC0F7">Y</span><b>You</b><button class="tpill" id="tpill" type="button"><span id="tpillName">Astro</span><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg></button></div>
+                <div class="chips" role="radiogroup" aria-label="Amount won" id="chips"></div>
+                <div class="sh-foot"><p class="sh-hint" id="shHint">Pick the amount to save.</p><button class="save" id="save" type="button" disabled>Save</button></div>
               </div>
-            </div>
-            <div id="step2" hidden>
-              <div class="pcard" id="pcard"><span class="ini" style="background:#22304A;color:#8DB4F5">S</span><b>Sam</b><button class="tpill" id="tpill" type="button"><span id="tpillName">Astro</span><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg></button></div>
-              <div class="chips" role="radiogroup" aria-label="Amount won" id="chips"></div>
-              <div class="sh-foot"><p class="sh-hint" id="shHint">One player left to fill in.</p><button class="save" id="save" type="button" disabled>Save</button></div>
             </div>
           </div>
           <p class="panel-note" id="scNote" aria-live="polite"></p>
+        </div>
+
+        <!-- L'image partagée en fin de session (RecapImage.tsx), nourrie par la
+             démo du héros : un ticket ajouté là-haut change l'image ici. -->
+        <div class="duo-col" id="resume">
+          <div class="f-copy rv">
+            <h3>The whole night in one image.</h3>
+            <p>When it’s over, one tap sends it to your crew: the bar, the curve, what everyone staked and their net.</p>
+          </div>
+          <div class="decor rv" style="--d:.1s">
+            <div class="recap" role="group" aria-label="Summary of the demo night, as an image">
+              <div class="rc-top"><span class="rc-eye">The Thursday crew</span><span class="rc-marque">dooka</span></div>
+              <b class="rc-titre">Le Balto</b>
+              <span class="rc-sous" id="rcQuand"></span>
+              <svg class="rc-courbe" viewBox="0 0 312 48" aria-hidden="true"><path class="rc-zero" data-zero=""/><path class="rc-trait" data-trait=""/><circle r="3.5" data-bout=""/></svg>
+              <div class="rc-lignes rc-tetes"><span>The table</span><span>Staked</span><span>Net</span></div>
+              <div id="rcLignes"></div>
+              <div class="rc-cases"><div><span>Total staked</span><b id="rcMise"></b></div><div><span>Best win</span><b id="rcBeau"></b><span id="rcQui"></span></div></div>
+              <span class="rc-sign">Your crew’s logbook · dooka.fr</span>
+            </div>
+          </div>
+          <p class="panel-note note-action"><span>This is the demo session from the top of the page.</span><button type="button" id="rcAjouter"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add a ticket to it</button></p>
         </div>
       </div>
 
       <div class="feature">
         <div class="f-copy rv">
           <h3>Play with your crew.</h3>
-          <p>Each crew has its own leaderboard, based on net results. You join with a code, and a session’s details stay between the people who play in it.</p>
+          <p>Each crew has its own leaderboard, based on net results from its own sessions. You join with a code. A mate without the app? Add them by name.</p>
         </div>
         <div class="rv" style="--d:.1s">
-          <div class="panel p-band" role="img" aria-label="Example of a crew screen: its name and four members, the Create a PMU session button, the leaderboard by net result and the invite code card with the Share button.">
-            <div class="bh" aria-hidden="true">
-              <span class="bimg">L</span>
+          <div class="panel p-band" id="bande" role="img" aria-label="Example of a crew screen: four members, the Create a PMU session button, a chart of everyone’s net night after night, the leaderboard by net result and the Invite to the crew row.">
+            <div class="bh">
+              <span class="bimg">T</span>
               <div class="bn"><b class="app-title">The Thursday crew</b><span>4 members</span></div>
               <span class="bmenu">⋯</span>
             </div>
-            <span class="btn-app bnew" aria-hidden="true"><svg class="i"><use href="#i-plus"/></svg>Create a PMU session</span>
-            <p class="app-sub bsec" aria-hidden="true">Leaderboard</p>
-            <div aria-hidden="true">
-              <div class="rcard"><span class="rg">1</span><span class="rav">L</span><div class="ri"><b>Léa</b><span>21 tickets played</span></div><b class="rn">+€8.00</b><span class="rb">Friend</span></div>
-              <div class="rcard"><span class="rg">2</span><span class="rav">M</span><div class="ri"><b>Momo</b><span>18 tickets played</span></div><b class="rn">+€3.00</b><span class="rb">Friend</span></div>
-              <div class="rcard me"><span class="rg">3</span><span class="rav">C</span><div class="ri"><b>You</b><span>24 tickets played</span></div><b class="rn neg">-€6.00</b></div>
-              <div class="rcard"><span class="rg">4</span><span class="rav">S</span><div class="ri"><b>Sam</b><span>19 tickets played</span></div><b class="rn neg">-€11.00</b><span class="rb">Friend</span></div>
-            </div>
-            <div class="invite-card" aria-hidden="true">
-              <span class="lbl"><svg class="i"><use href="#i-hash"/></svg>Invite code</span>
-              <span class="code">K4P9RX</span>
-              <p>Share this code to invite your friends to the crew.</p>
-              <span class="btn-app"><svg class="i"><use href="#i-share"/></svg>Share</span>
-            </div>
+            <span class="btn-app bnew"><svg class="i"><use href="#i-plus"/></svg>Create a PMU session</span>
+            <p class="app-sub bsec">Leaderboard</p>
+            <svg class="course" viewBox="0 0 440 170"><path d="M44 10.0H430" stroke="#2B3430"/><text x="38" y="14.0" text-anchor="end">€10</text><path d="M44 37.2H430" stroke="#2B3430"/><text x="38" y="41.2" text-anchor="end">€5</text><path d="M44 64.4H430" stroke="#A6AEA8"/><text x="38" y="68.4" text-anchor="end">€0</text><path d="M44 91.6H430" stroke="#2B3430"/><text x="38" y="95.6" text-anchor="end">-€5</text><path d="M44 118.8H430" stroke="#2B3430"/><text x="38" y="122.8" text-anchor="end">-€10</text><path d="M44 146.0H430" stroke="#2B3430"/><text x="38" y="150.0" text-anchor="end">-€15</text><text x="44" y="164">6 Nov</text><text x="264.6" y="164" text-anchor="middle">28 Nov</text><text x="430" y="164" text-anchor="end">18 Dec</text><path class="trace" pathLength="1" d="M44.0 80.7L99.1 59.0L154.3 69.8L209.4 42.6L264.6 64.4L319.7 48.1L374.9 15.4L430.0 20.9" stroke="#2456A6" stroke-width="2"/><circle class="bout" cx="430" cy="20.9" r="3.5" fill="#2456A6"/><path class="trace" pathLength="1" d="M44.0 53.5L99.1 75.3L154.3 69.8L209.4 86.2L264.6 42.6L319.7 53.5L374.9 59.0L430.0 48.1" stroke="#B5582A" stroke-width="2"/><circle class="bout" cx="430" cy="48.1" r="3.5" fill="#B5582A"/><path class="trace" pathLength="1" d="M44.0 59.0L99.1 86.2L154.3 97.0L209.4 80.7L264.6 102.5L319.7 97.0L374.9 129.7L430.0 124.2" stroke="#0E7C86" stroke-width="2"/><circle class="bout" cx="430" cy="124.2" r="3.5" fill="#0E7C86"/><path class="trace" pathLength="1" d="M44.0 69.8L99.1 86.2L154.3 64.4L209.4 75.3L264.6 102.5L319.7 91.6L374.9 86.2L430.0 97.0" stroke="#F2C14E" stroke-width="3.5"/><circle class="bout" cx="430" cy="97.0" r="5" fill="#F2C14E"/></svg>
+            <p class="course-note">Everyone’s net, stakes taken off, over the days the crew played.</p>
+            <div class="rcard"><span class="rg">1</span><i class="rp" style="background:#2456A6"></i><span class="rav" style="background:#3F3414;color:#F2C14E">L</span><div class="ri"><b>Léa</b><span>21 tickets played</span></div><div class="rs"><b class="rn">+€8.00</b><span class="rb">Friend</span></div></div>
+            <div class="rcard"><span class="rg">2</span><i class="rp" style="background:#B5582A"></i><span class="rav" style="background:#45201F;color:#FF9C9F">M</span><div class="ri"><b>Momo</b><span>18 tickets played</span></div><div class="rs"><b class="rn">+€3.00</b><span class="rb">Friend</span></div></div>
+            <div class="rcard me"><span class="rg">3</span><i class="rp" style="background:#F2C14E"></i><span class="rav" style="background:#1B2E4F;color:#9FC0F7">Y</span><div class="ri"><b>You</b><span>24 tickets played</span></div><div class="rs"><b class="rn neg">-€6.00</b></div></div>
+            <div class="rcard"><span class="rg">4</span><i class="rp" style="background:#0E7C86"></i><span class="rav" style="background:#33264F;color:#C6AEF0">S</span><div class="ri"><b>Sam</b><span>19 tickets played</span></div><div class="rs"><b class="rn neg">-€11.00</b><span class="rb">Friend</span></div></div>
+            <div class="rcard rinv"><span class="rond"><svg class="i"><use href="#i-plus"/></svg></span><div class="ri"><b>Invite to the crew</b><span>Your friends or the link</span><span>Code <em>K4P9RX</em></span></div><svg class="i chev"><use href="#i-chev-r"/></svg></div>
           </div>
           <p class="panel-note">Example: made-up crew, names and amounts.</p>
         </div>
@@ -1401,14 +1435,17 @@
       <h2 id="rejoindre-t" class="rv">Your crew’s waiting at the bar.</h2>
       <p class="rv" style="--d:.08s">Invited by a mate? Install Dooka, create your account, then open their link again.</p>
       <div class="hero-cta rv" style="--d:.16s">
-        <a class="btn btn-light btn-lg" href="https://apps.apple.com/app/id6800086056"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>App Store</a>
-        <a class="btn btn-light btn-lg" href="https://play.google.com/store/apps/details?id=fr.dooka.app"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Google Play</a>
+        <a class="store" href="https://apps.apple.com/app/id6800086056"><img src="/assets/badges/app-store-en.svg" width="150" height="50" alt="Download on the App Store" /></a>
+        <a class="store store-gp" href="https://play.google.com/store/apps/details?id=fr.dooka.app"><img src="/assets/badges/google-play-en.webp" width="168" height="50" alt="Get it on Google Play" /></a>
       </div>
       <p class="hero-meta rv" style="--d:.22s">
         <span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Free</span>
         <span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>No ads</span>
         <span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>iPhone and Android</span>
       </p>
+      <!-- Sur ordinateur, l'adresse des autocollants : elle mène chaque
+           téléphone à son store. -->
+      <div class="final-qr rv" style="--d:.28s"><svg viewBox="-2 -2 29 29" role="img" aria-label="QR code to dooka.fr/go" shape-rendering="crispEdges"><rect x="-2" y="-2" width="29" height="29" fill="#F1F4F0"/><path d="M0 0h7v1h-7zM8 0h2v1h-2zM11 0h2v1h-2zM16 0h1v1h-1zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h4v1h-4zM13 1h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM13 2h3v1h-3zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h2v1h-2zM12 3h3v1h-3zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h2v1h-2zM12 4h4v1h-4zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM8 7h3v1h-3zM15 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM11 8h1v1h-1zM13 8h1v1h-1zM18 8h1v1h-1zM21 8h1v1h-1zM23 8h2v1h-2zM0 9h5v1h-5zM12 9h2v1h-2zM16 9h1v1h-1zM19 9h1v1h-1zM23 9h1v1h-1zM3 10h4v1h-4zM8 10h2v1h-2zM13 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM0 11h3v1h-3zM4 11h2v1h-2zM7 11h1v1h-1zM9 11h2v1h-2zM15 11h1v1h-1zM17 11h2v1h-2zM21 11h2v1h-2zM0 12h1v1h-1zM2 12h2v1h-2zM6 12h1v1h-1zM8 12h1v1h-1zM11 12h2v1h-2zM14 12h2v1h-2zM17 12h2v1h-2zM20 12h1v1h-1zM22 12h3v1h-3zM1 13h2v1h-2zM5 13h1v1h-1zM7 13h1v1h-1zM11 13h2v1h-2zM14 13h7v1h-7zM24 13h1v1h-1zM1 14h2v1h-2zM4 14h5v1h-5zM11 14h1v1h-1zM13 14h1v1h-1zM16 14h3v1h-3zM20 14h1v1h-1zM22 14h2v1h-2zM0 15h1v1h-1zM2 15h2v1h-2zM7 15h1v1h-1zM10 15h2v1h-2zM14 15h1v1h-1zM16 15h2v1h-2zM19 15h2v1h-2zM24 15h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM9 16h1v1h-1zM12 16h1v1h-1zM14 16h11v1h-11zM8 17h3v1h-3zM14 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM0 18h7v1h-7zM8 18h3v1h-3zM13 18h2v1h-2zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM22 18h3v1h-3zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h1v1h-1zM10 19h2v1h-2zM13 19h2v1h-2zM16 19h1v1h-1zM20 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM9 20h1v1h-1zM13 20h2v1h-2zM16 20h6v1h-6zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM17 21h2v1h-2zM20 21h5v1h-5zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM8 22h3v1h-3zM14 22h1v1h-1zM17 22h2v1h-2zM20 22h1v1h-1zM22 22h2v1h-2zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h6v1h-6zM18 23h1v1h-1zM20 23h1v1h-1zM22 23h1v1h-1zM0 24h7v1h-7zM8 24h1v1h-1zM10 24h2v1h-2zM17 24h1v1h-1zM19 24h6v1h-6z" fill="#07140B"/></svg><span>On a computer? Scan with your phone.</span></div>
     </div>
   </section>
 </main>
@@ -1452,28 +1489,6 @@
 </footer>
 
 <script>
-  // Avent : l'annonce du héros suit le moment du calendrier (comme l'onglet
-  // de l'app), puis l'annonce et la section disparaissent au 1er janvier.
-  (function () {
-    "use strict";
-    const d = new Date(), annee = 2026;
-    const annonce = document.getElementById("annonce");
-    const section = document.getElementById("avent");
-    if (d.getFullYear() > annee) {
-      if (annonce) annonce.remove();
-      if (section) section.remove();
-      return;
-    }
-    if (!annonce || d.getFullYear() < annee || d.getMonth() < 11) return;
-    const ouvert = d.getDate() <= 24;
-    annonce.querySelector("b").textContent = ouvert ? "Right now" : "The recap";
-    annonce.querySelector("span").textContent = ouvert
-      ? "The Advent calendar is open until 24 December"
-      : "The Advent calendar ends with the recap among friends";
-  })();
-</script>
-
-<script>
   (function () {
     "use strict";
 
@@ -1498,10 +1513,13 @@
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
-    /* ---------- La date de la session : ce soir ---------- */
-    const dateSess = document.getElementById("dateSession");
-    if (dateSess) {
-      dateSess.textContent = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" });
+    /* ---------- Sur un téléphone, son store d'abord ---------- */
+    const ua = navigator.userAgent;
+    const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const android = /Android/i.test(ua);
+    if (ios || android) {
+      document.documentElement.classList.add(ios ? "ios" : "android");
+      document.getElementById("navDl").href = document.querySelector(ios ? ".store" : ".store-gp").href;
     }
 
     /* ---------- Arrivées au défilement ---------- */
@@ -1976,8 +1994,50 @@
       return ordre;
     }
 
+    // Le résumé de la soirée : la courbe du net de la tablée, ticket après
+    // ticket, puis chacun du plus haut au plus bas (sessionRecap.ts). Le
+    // fragment du héros en montre la courbe, la section l'image entière.
+    const rcAjouter = document.getElementById("rcAjouter");
+    const ceSoir = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+    function majRecap() {
+      document.getElementById("rcQuand").textContent = ceSoir.charAt(0).toUpperCase() + ceSoir.slice(1) + " · 20:00 – " + heureDernier;
+      document.getElementById("frQuand").textContent = pluriel(plays.length, "ticket");
+      let cumul = 0;
+      const v = [0].concat(plays.map(function (p) { cumul += p.w - p.c; return cumul; }));
+      const min = Math.min.apply(null, v), max = Math.max.apply(null, v), ecart = Math.max(1, max - min);
+      const x = function (i) { return (4 + i / (v.length - 1) * 304).toFixed(1); };
+      const y = function (n) { return (4 + (max - n) / ecart * 40).toFixed(1); };
+      const d = v.map(function (n, i) { return (i ? "L" : "M") + x(i) + " " + y(n); }).join("");
+      document.querySelectorAll(".rc-courbe").forEach(function (c) {
+        c.querySelector("[data-zero]").setAttribute("d", "M0 " + y(0) + "H312");
+        c.querySelector("[data-trait]").setAttribute("d", d);
+        const bout = c.querySelector("[data-bout]");
+        bout.setAttribute("cx", x(v.length - 1));
+        bout.setAttribute("cy", y(cumul));
+      });
+      const frNet = document.getElementById("frNet");
+      frNet.textContent = fmtSS(cumul);
+      signe(frNet, cumul);
+
+      const mises = function (liste) { return liste.reduce(function (s, p) { return s + p.c; }, 0); };
+      const box = document.getElementById("rcLignes");
+      box.textContent = "";
+      ORDRE.slice().sort(function (a, b) { return net(b) - net(a); }).forEach(function (id) {
+        const n = net(id), l = el("div", "rc-lignes");
+        l.appendChild(el("span", null, NOMS[id]));
+        l.appendChild(el("span", null, fmtS(mises(parties(id)))));
+        l.appendChild(el("b", n > 0 ? "pos" : n < 0 ? "neg" : null, fmtSS(n)));
+        box.appendChild(l);
+      });
+      document.getElementById("rcMise").textContent = fmtS(mises(plays)) + " · " + pluriel(plays.length, "ticket");
+      const beau = plays.reduce(function (m, p) { return p.w > m.w ? p : m; });
+      document.getElementById("rcBeau").textContent = beau.t + " · " + fmtS(beau.w);
+      document.getElementById("rcQui").textContent = NOMS[beau.id];
+    }
+
     function majTout(anime, neuf) {
       majTable(anime);
+      majRecap();
       majTablee();
       majListeTable();
       majDerniers(neuf);
@@ -2014,17 +2074,19 @@
       addBtn.classList.remove("ping");
       hint.classList.remove("on");
       annonce.textContent = NOMS[e[0]] + ": " + e[1] + ", " + (e[3] === 0 ? "lost" : "won " + fmtS(e[3])) + ". In the lead: " + NOMS[ordre[0]] + ", " + fmtSS(net(ordre[0])) + ".";
-      if (pas >= suite.length) resetBtn.hidden = false;
+      if (pas >= suite.length) { resetBtn.hidden = false; rcAjouter.hidden = true; }
     }
 
     initialiser();
     addBtn.addEventListener("click", ajouter);
+    rcAjouter.addEventListener("click", ajouter);
     resetBtn.addEventListener("click", function () {
       initialiser();
       baltoSession = 0;
       majBalto(false);
       toast.classList.remove("on");
       resetBtn.hidden = true;
+      rcAjouter.hidden = false;
       annonce.textContent = "Demo reset.";
     });
 
@@ -2082,7 +2144,17 @@
       weekend: { nom: "Le Week-End", note: "3.8", avis: 41, type: "PMU bar", dist: "900 m", adresse: "5 rue des Halles",
         statut: "verif", heures: ["open", "Open · closes at 02:00"], surPlace: "????", freq: null, amis: [] },
       escale: { nom: "L’Escale", note: "4.6", avis: 23, type: "PMU bar", dist: "1.3 km", adresse: "62 avenue Jean-Jaurès",
-        statut: "verif", heures: ["closed", "Closed · opens at 16:00"], surPlace: "????", freq: null, amis: [] }
+        statut: "verif", heures: ["closed", "Closed · opens at 16:00"], surPlace: "????", freq: null, amis: [] },
+      tabac: { nom: "Tabac du Pont", note: "4.2", avis: 38, type: "FDJ outlet", dist: "450 m", adresse: "1 rue du Pont",
+        statut: "fdj", heures: ["open", "Open · closes at 19:30"] },
+      presse: { nom: "La Civette", note: "4.5", avis: 64, type: "FDJ outlet", dist: "250 m", adresse: "12 place du Marché",
+        statut: "fdj", heures: ["open", "Open · closes at 20:00"] },
+      kiosque: { nom: "Presse Gambetta", note: "4.0", avis: 27, type: "FDJ outlet", dist: "1.6 km", adresse: "88 rue Gambetta",
+        statut: "fdj", heures: ["closed", "Closed · opens tomorrow at 08:00"] },
+      gare: { nom: "Relais de la Gare", note: "3.9", avis: 152, type: "FDJ outlet", dist: "1.7 km", adresse: "1 place de la Gare",
+        statut: "fdj", heures: ["open", "Open · closes at 21:00"] },
+      halles: { nom: "Maison des Halles", note: "4.4", avis: 45, type: "FDJ outlet", dist: "700 m", adresse: "9 rue des Halles",
+        statut: "fdj", heures: ["open", "Open · closes at 20:00"] }
     };
     const SUR_PLACE = ["Scratch cards", "Live horse racing", "Amigo", "Terrace"];
 
@@ -2107,9 +2179,9 @@
     function onde(dot, couleur) {
       const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       c.setAttribute("class", "ripple");
-      c.setAttribute("cx", dot.getAttribute("cx"));
-      c.setAttribute("cy", dot.getAttribute("cy"));
-      c.setAttribute("r", dot.getAttribute("r"));
+      c.setAttribute("cx", dot.dataset.x);
+      c.setAttribute("cy", dot.dataset.y - 9);
+      c.setAttribute("r", 9);
       c.setAttribute("stroke", couleur);
       dot.parentNode.insertBefore(c, dot);
       setTimeout(function () { c.remove(); }, 1500);
@@ -2140,6 +2212,7 @@
     function resume(id) {
       const b = BARS[id];
       if (b.statut === "verif") return "Unverified PMU · " + b.heures[1];
+      if (b.statut === "fdj") return b.type + " · " + b.heures[1];
       if (b.chaleur) return b.chaleur[1];
       return b.heures[1];
     }
@@ -2193,7 +2266,7 @@
 
       const q = el("div", "bs-quick");
       q.setAttribute("aria-hidden", "true");
-      [["i-arrow-r", "Directions"], ["i-share", "Share"], ["i-star", "Favourite"]].forEach(function (a) {
+      [["i-arrow-r", "Directions"], b.heures[0] !== "unknown" && ["i-phone", "Call"], ["i-share", "Share"], b.statut !== "fdj" && ["i-star", "Favourite"]].filter(Boolean).forEach(function (a) {
         const s = el("span");
         s.appendChild(ico(a[0]));
         s.appendChild(document.createTextNode(a[1]));
@@ -2202,6 +2275,17 @@
       f.appendChild(q);
 
       f.appendChild(el("h5", "bs-h", "On site"));
+      // Un point de vente FDJ : ni fréquentation ni session, la fiche s'arrête là.
+      fiche.classList.toggle("fdj", b.statut === "fdj");
+      if (b.statut === "fdj") {
+        const jeux = el("div", "bs-chips");
+        ["Scratch cards", "Loto · EuroMillions"].forEach(function (j) { jeux.appendChild(el("span", "yes", "✓ " + j)); });
+        f.appendChild(jeux);
+        f.appendChild(el("p", "bs-empty bs-fdj", "FDJ games only: no horse racing or sessions here, but you can log your tickets."));
+        ficheCorps.textContent = "";
+        ficheCorps.appendChild(f);
+        return;
+      }
       const ch = el("div", "bs-chips");
       let inconnus = 0;
       b.surPlace.split("").forEach(function (v, i) {
@@ -2272,7 +2356,7 @@
       b.statut = "pmu";
       b.confirme = true;
       document.querySelectorAll('.pin[data-bar="' + id + '"] .dot').forEach(function (d) {
-        d.setAttribute("fill", "#FF7377");
+        d.style.color = "#FF7377";
         if (!still) onde(d, "#FF7377");
       });
       notice.classList.add("ok");
@@ -2287,10 +2371,10 @@
     function cadrer(id) {
       if (!id) { world.style.transform = ""; return; }
       const dot = carte.querySelector('.pin[data-bar="' + id + '"] .dot');
-      const x = +dot.getAttribute("cx"), y = +dot.getAttribute("cy");
+      const x = +dot.dataset.x, y = +dot.dataset.y - 10;
       const w = carte.clientWidth, h = carte.clientHeight;
-      const s = Math.max(w / 700, h / 460);
-      const ox = (w - 700 * s) / 2, oy = (h - 460 * s) / 2;
+      const s = Math.max(w / 1000, h / 500);
+      const ox = (w - 1000 * s) / 2 + 150 * s, oy = (h - 500 * s) / 2 + 20 * s;
       let cible;
       if (carte.classList.contains("side")) {
         cible = [(w - fiche.offsetWidth - 16) / 2, 64 + (h - 64) / 2];
@@ -2367,16 +2451,49 @@
     disposer();
     window.addEventListener("resize", function () { disposer(); if (ficheId) cadrer(ficheId); });
 
+    // Le filtre : PMU, FDJ ou les deux. Le dernier calque allumé reste.
+    const calquesBtn = document.getElementById("calquesBtn");
+    const calquesChoix = document.getElementById("calquesChoix");
+    calquesBtn.addEventListener("click", function () {
+      calquesChoix.hidden = !calquesChoix.hidden;
+      calquesBtn.setAttribute("aria-expanded", calquesChoix.hidden ? "false" : "true");
+    });
+    calquesChoix.addEventListener("click", function (e) {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const allume = b.getAttribute("aria-checked") === "true";
+      if (allume && calquesChoix.querySelectorAll('[aria-checked="true"]').length === 1) return;
+      b.setAttribute("aria-checked", allume ? "false" : "true");
+      carte.classList.toggle("sans-" + b.dataset.c, allume);
+      carte.classList.toggle("filtre", !!calquesChoix.querySelector('[aria-checked="false"]'));
+    });
+
+    // Les courbes de la bande se tracent quand l'écran arrive.
+    const bande = document.getElementById("bande");
+    if (!still && "IntersectionObserver" in window) {
+      bande.classList.add("arme");
+      const io4 = new IntersectionObserver(function (e) {
+        if (!e[0].isIntersecting) return;
+        bande.classList.remove("arme");
+        io4.disconnect();
+      }, { threshold: 0.3 });
+      io4.observe(bande);
+    }
+
     // Les deux gestes de la fiche mènent aux démos qui les montrent.
     function mener(cible) {
       cible.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
       if (!still) setTimeout(function () { rejouer(cible, "flash"); }, 500);
     }
-    document.getElementById("ficheGratte").addEventListener("click", function () { mener(document.getElementById("gratte")); });
+    document.getElementById("ficheGratte").addEventListener("click", function () {
+      lieuGratte = BARS[ficheId].nom;
+      etape1();
+      mener(document.getElementById("gratte"));
+    });
     document.getElementById("ficheSession").addEventListener("click", function () { mener(document.getElementById("scene")); });
 
     // L'arrivée : les points tombent sur la carte, puis, tant qu'elle est
-    // à l'écran, quelques tickets s'ajoutent au Balto, où la session joue.
+    // à l'écran, deux tickets s'ajoutent au Balto, où la session joue.
     if (!still && "IntersectionObserver" in window) {
       carte.classList.add("armed");
       let direct = null, coups = 0;
@@ -2386,13 +2503,13 @@
             carte.classList.remove("armed");
             carte.classList.add("in");
           }
-          if (!direct && coups < 5) {
+          if (!direct && coups < 2) {
             direct = setInterval(function () {
               baltoDirect++;
               coups++;
               majBalto(true);
-              if (coups >= 5) { clearInterval(direct); direct = null; }
-            }, 6500);
+              if (coups >= 2) { clearInterval(direct); direct = null; }
+            }, 2000);
           }
         } else if (direct) {
           clearInterval(direct);
@@ -2439,7 +2556,7 @@
     });
 
     /* ---------- « J'ai gratté ici » : la saisie, comme dans l'app ---------- */
-    // QuickPlayEntryModal en mode solo : « Quel ticket ? », puis « Combien ? »
+    // QuickPlayEntryModal, hors session (3.60) : « Quel ticket ? », puis « Combien ? »
     // avec « Perdu », les deux lots les plus fréquents et « Autre… », puis
     // Enregistrer. Le résultat, c'est le visiteur qui le donne.
     const catalogue = {
@@ -2447,7 +2564,7 @@
       banco: { nom: "Banco", prix: 1, lots: [1, 2] },
       cash: { nom: "Cash", prix: 5, lots: [5, 10] }
     };
-    let choix = null, montant = null;
+    let choix = null, montant = null, lieuGratte = "no place";
     const shTitle = document.getElementById("shTitle");
     const shSub = document.getElementById("shSub");
     const g2 = document.getElementById("g2");
@@ -2526,8 +2643,8 @@
     save.addEventListener("click", function () {
       if (montant === null || !choix) return;
       const t = catalogue[choix];
-      scNote.textContent = "Logged in today’s session at Le Balto: " + t.nom + ", " +
-        (montant === 0 ? "lost" : "won " + fmtS(montant)) + " (net " + fmtSS(montant - t.prix) + "). Demo, nothing is saved.";
+      scNote.textContent = "Ticket logged · " + lieuGratte + ": " + t.nom + ", " +
+        (montant === 0 ? "lost" : "won " + fmtS(montant)) + ", net " + fmtSS(montant - t.prix) + ". Demo, nothing is saved.";
       etape1();
     });
     etape1();
