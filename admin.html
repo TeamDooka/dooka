@@ -2,13 +2,13 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <!-- Politique de sécurité du contenu : cette page manie une session ou un
      jeton, elle ne charge donc que ce qu’elle nomme. Le script en ligne est
      autorisé par son empreinte SHA-256 : le modifier, même d’un espace,
      impose de recalculer l’empreinte (la console du navigateur donne la
      nouvelle valeur), sinon la page cesse de fonctionner. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-bzZGV6xxB9354TASAqksd+xhw/kxBlECbuvTkj7ZvVE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-gyYriVJ05OmHaW6Mnl/FNYaHEAlNUlqeVxvhYIL9EX0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <meta name="referrer" content="no-referrer" />
 <meta name="robots" content="noindex, nofollow" />
 <title>Dooka — Tableau de bord</title>
@@ -22,8 +22,9 @@
 <style>
   /* Outil interne, même monde que l'accueil (DESIGN.md) : encre verte,
      titres en Bricolage, texte et chiffres en Geist, filets plutôt que
-     bandes de fond, le vert pour seule couleur. Les cartes sont celles de
-     l'app en thème sombre : un filet, pas d'ombre. Page sombre uniquement. */
+     bandes de fond, le vert pour seule couleur. Page sombre uniquement.
+     Pensée d'abord pour le téléphone : cinq onglets en bas, sous le pouce,
+     et une seule période pour tout ce qui est affiché. */
   :root {
     --muted-surface: #252D29;
     --track: #2A332F;
@@ -31,175 +32,139 @@
     --green-hover: #52CF89;
     --pos: #4CCB84;
     --glass: rgba(20, 26, 23, .92);
+    --tabs-h: 60px;
   }
 
-  body { font-size: 15px; line-height: 1.5; }
+  body { font-size: 15px; line-height: 1.5; overflow-wrap: break-word; }
+  [hidden] { display: none !important; }
 
-  /* ---------- Barre ---------- */
+  /* ---------- Barre du haut ---------- */
+  .nav { position: static; }
   .nav-title { color: var(--text-3); font-weight: 400; }
-  .stamp { font-size: 13px; color: var(--text-3); white-space: nowrap; }
-  .stamp b { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--text-2); }
+  .nav .btn.ico { display: inline-flex; width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+  .nav .btn.ico[disabled] .i { opacity: .4; }
 
-  /* ---------- En-tête ---------- */
-  .top { position: relative; padding: clamp(40px, 6vw, 72px) 0 0; }
-  .top::before {
-    content: ""; position: absolute; left: 0; top: -80px; width: min(760px, 100%); height: 420px;
-    background: radial-gradient(closest-side, rgba(60, 194, 120, .10), transparent);
-    pointer-events: none; z-index: -1;
+  /* ---------- Onglets et période ---------- */
+  .bar { position: sticky; top: 0; z-index: 40; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar-in { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 60px; }
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    appearance: none; border: 0; background: transparent; cursor: pointer; position: relative;
+    display: inline-flex; align-items: center; gap: 8px; min-height: 60px; padding: 0 14px;
+    font: 500 14px/1 var(--font); color: var(--text-2); transition: color .2s var(--ease);
   }
-  .top-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
-  .top h1 { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(36px, 4.6vw, 56px); line-height: 1.02; letter-spacing: -.026em; }
-  .top .lede { margin: 12px 0 0; color: var(--text-2); font-size: 16px; max-width: 60ch; text-wrap: pretty; }
-  .top .lede strong { color: var(--text); font-weight: 500; }
+  .tab svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .tab:hover, .tab[aria-selected="true"] { color: var(--text); }
+  .tab[aria-selected="true"]::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -1px; border-bottom: 2px solid var(--green); }
+  .tab .badge { min-width: 18px; padding: 3px 5px; border-radius: 999px; background: var(--text); color: #0B0D0C; font-size: 11px; font-weight: 600; text-align: center; }
 
-  .toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 28px 0 0; padding: 0; list-style: none; }
-  .toc a {
-    display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px;
-    border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.03);
-    color: var(--text-2); font-size: 13px; text-decoration: none;
-    transition: color .2s var(--ease), border-color .2s var(--ease), background-color .2s var(--ease);
-  }
-  .toc a:hover { color: var(--text); border-color: var(--line-2); background: rgba(255,255,255,.06); }
-
-  /* Bascule de période : une pilule de pilules. */
   .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
   .seg button {
     appearance: none; border: 0; background: transparent; cursor: pointer;
-    min-height: 32px; padding: 0 14px; border-radius: 999px;
-    font: 500 13px/1 var(--font); color: var(--text-2);
+    min-height: 38px; padding: 0 16px; border-radius: 999px;
+    font: 500 14px/1 var(--font); color: var(--text-2);
     transition: color .2s var(--ease), background-color .2s var(--ease);
   }
   .seg button:hover { color: var(--text); }
   .seg button[aria-pressed="true"] { background: var(--muted-surface); color: var(--text); }
+  .bar .month { margin: 0; color: var(--text); font-weight: 500; min-height: 46px; display: flex; align-items: center; }
 
-  /* ---------- Sections ---------- */
-  .blk { padding-top: 64px; scroll-margin-top: 72px; }
-  .blk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid var(--line); margin-bottom: 20px; }
-  .blk-head h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 28px; line-height: 1.1; letter-spacing: -.018em; }
-  .blk-head p { margin: 0; color: var(--text-3); font-size: 13px; max-width: 70ch; }
+  /* ---------- Contenu ---------- */
+  .pane { padding: 28px 0 88px; outline: none; }
+  .pane.wait { opacity: .45; transition: opacity .2s var(--ease); }
+  .pane h1 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 32px; line-height: 1.1; letter-spacing: -.022em; }
+  .cap { margin: 6px 0 20px; color: var(--text-3); font-size: 13px; }
+  .pane h2 { margin: 36px 0 12px; font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 1.2; letter-spacing: -.015em; }
+  .note { margin: 12px 0 0; font-size: 13px; color: var(--text-3); text-wrap: pretty; }
+  .note b { color: var(--text-2); font-weight: 500; }
+
+  .alert { display: flex; gap: 12px; align-items: center; margin: 0 0 12px; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(242, 193, 78, .35); background: rgba(242, 193, 78, .07); color: var(--text); font-size: 14px; }
+  .alert svg { flex: none; width: 20px; height: 20px; fill: none; stroke: #F2C14E; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
   /* ---------- Tuiles ---------- */
-  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px 15px; min-width: 0; }
-  .tile .k { font-size: 13px; color: var(--text-2); }
-  .tile .v { margin-top: 6px; font-weight: 600; font-size: 28px; line-height: 1.1; letter-spacing: -.025em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile .s { margin-top: 4px; font-size: 13px; color: var(--text-3); }
-  .tile .s b { color: var(--text-2); font-weight: 500; }
-
-  .hero { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 40px; }
-  .hero .tile { padding: 20px 20px 14px; border-radius: 20px; }
-  .hero .v { font-size: clamp(34px, 3.6vw, 46px); letter-spacing: -.035em; margin-top: 8px; }
-  .hero .spark { height: 44px; margin-top: 14px; }
-  .hero .spark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tile { display: block; width: 100%; text-align: left; font: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px 15px; min-width: 0; }
+  .tile .k { display: block; font-size: 13px; color: var(--text-2); }
+  .tile .v { display: block; margin-top: 6px; font-weight: 600; font-size: 28px; line-height: 1.1; letter-spacing: -.025em; color: var(--text); }
+  .tile .s { display: block; margin-top: 5px; font-size: 13px; line-height: 1.35; color: var(--text-3); }
+  button.tile { appearance: none; cursor: pointer; transition: border-color .2s var(--ease), background-color .2s var(--ease); }
+  button.tile:hover { border-color: var(--line-2); }
+  button.tile[aria-pressed="true"] { border-color: rgba(60, 194, 120, .55); background: rgba(60, 194, 120, .07); }
+  .tiles + .tiles, .panel + .tiles { margin-top: 12px; }
 
   .pos { color: var(--pos) !important; }
   .neg { color: var(--neg) !important; }
-  .zero { color: var(--text-2) !important; }
 
   /* ---------- Panneaux ---------- */
   .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; min-width: 0; }
   .panel + .panel, .tiles + .panel { margin-top: 12px; }
-  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .tiles + .cols { margin-top: 12px; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; align-items: start; }
   .cols .panel + .panel { margin-top: 0; }
-  .panel-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .panel-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
   .panel-h h3 { margin: 0; font-size: 15px; font-weight: 500; color: var(--text); }
   .panel-h span { font-size: 13px; color: var(--text-3); text-align: right; }
 
-  /* ---------- Graphique d'activité ---------- */
-  .metrics { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 18px; padding-bottom: 2px; scrollbar-width: none; }
-  .metrics::-webkit-scrollbar { display: none; }
-  .metric {
-    appearance: none; cursor: pointer; text-align: left; flex: none;
-    padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: transparent;
-    color: var(--text-2); font: 400 13px/1.3 var(--font);
-    transition: border-color .2s var(--ease), background-color .2s var(--ease), color .2s var(--ease);
-  }
-  .metric b { display: block; margin-top: 2px; font-size: 17px; font-weight: 600; color: var(--text); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-  .metric:hover { border-color: var(--line-2); color: var(--text); }
-  .metric[aria-pressed="true"] { border-color: rgba(60, 194, 120, .45); background: rgba(60, 194, 120, .07); color: var(--text); }
-  .chart { height: 240px; position: relative; touch-action: pan-y; }
+  /* ---------- Courbe ---------- */
+  .chart { height: 220px; position: relative; touch-action: pan-y; }
   .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .chart .bar { fill: var(--green); transition: fill .15s var(--ease); }
-  .chart .bar.on { fill: var(--green-hover); }
+  .chart .bar-m { fill: var(--green); transition: fill .15s var(--ease); }
+  .chart .bar-m.on { fill: var(--green-hover); }
   .chart .grid { stroke: rgba(255,255,255,.06); stroke-width: 1; }
   .chart .base { stroke: rgba(255,255,255,.14); stroke-width: 1; }
   .chart .ax { fill: var(--text-3); font: 400 11px var(--font); font-variant-numeric: tabular-nums; }
-  .chart .cross { stroke: rgba(255,255,255,.22); stroke-width: 1; }
-  .note { margin: 12px 0 0; font-size: 13px; color: var(--text-3); }
   details.raw { margin-top: 12px; }
-  details.raw summary { cursor: pointer; font-size: 13px; color: var(--text-2); width: max-content; }
+  details.raw summary { cursor: pointer; min-height: 32px; font-size: 13px; color: var(--text-2); width: max-content; }
   details.raw summary:hover { color: var(--text); }
-  details.raw .scroll { max-height: 320px; overflow: auto; margin-top: 10px; }
-
-  /* ---------- Rangées à jauge ---------- */
-  .mrow { display: grid; grid-template-columns: minmax(120px, 1.1fr) 2fr 64px 52px; align-items: center; gap: 14px; padding: 9px 0; border-top: 1px solid var(--app-line); }
-  .mrow:first-child { border-top: 0; }
-  .mrow .l { color: var(--text); font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mrow .l small { color: var(--text-3); font-size: 12px; margin-left: 6px; }
-  /* Rangée à deux lignes : la note (limite, tarif) passe sous le libellé. */
-  .mrow.tall { grid-template-columns: minmax(150px, 1.5fr) 1.4fr 64px 52px; }
-  .mrow.tall .l { white-space: normal; line-height: 1.3; }
-  .mrow.tall .l small { display: block; margin: 3px 0 0; }
-  .track { display: block; height: 8px; border-radius: 999px; background: var(--track); overflow: hidden; }
-  .fill { display: block; height: 100%; border-radius: 999px; background: var(--green); min-width: 2px; }
-  .fill.dim { background: #6E7A73; }
-  .fill.none { min-width: 0; }
-  .mrow .n { text-align: right; font-weight: 600; font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; }
-  .mrow .p { text-align: right; font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
-
-  /* ---------- Tableaux ---------- */
-  .scroll { overflow-x: auto; }
+  .scroll { max-height: 320px; overflow: auto; margin-top: 6px; }
   table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
   table.t th { text-align: left; font-size: 12px; font-weight: 500; color: var(--text-3); padding: 0 12px 10px 0; border-bottom: 1px solid var(--line); white-space: nowrap; background: var(--surface); position: sticky; top: 0; }
-  table.t td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--app-line); color: var(--text-2); white-space: nowrap; }
-  table.t tr:last-child td { border-bottom: 0; }
-  table.t td:first-child { color: var(--text); font-weight: 500; }
-  table.t th:last-child, table.t td:last-child { padding-right: 0; }
+  table.t td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--app-line); color: var(--text-2); white-space: nowrap; }
+  table.t td:first-child { color: var(--text); }
   table.t .n { text-align: right; font-variant-numeric: tabular-nums; }
-  table.t td.mtr { width: 28%; min-width: 80px; }
-  table.t .tag { font-family: var(--mono); font-size: 13px; font-weight: 500; }
 
-  /* ---------- Carte de chaleur ---------- */
-  .heat { display: grid; grid-template-columns: 36px repeat(24, minmax(14px, 1fr)); gap: 3px; min-width: 560px; }
-  .heat .d { font-size: 12px; color: var(--text-3); align-self: center; }
-  .heat .h { font-size: 11px; color: var(--text-3); text-align: center; font-variant-numeric: tabular-nums; }
-  .heat .c { aspect-ratio: 1.15; border-radius: 4px; background: var(--card); }
-  .heat .c:hover { outline: 1px solid rgba(255,255,255,.5); outline-offset: 1px; }
-  .heat-key { display: flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 12px; color: var(--text-3); flex-wrap: wrap; }
-  .heat-key i { width: 16px; height: 12px; border-radius: 3px; display: block; }
+  /* ---------- Rangées à jauge : libellé et valeur, jauge dessous ---------- */
+  .row { padding: 11px 0; border-top: 1px solid var(--app-line); }
+  .row:first-child { border-top: 0; padding-top: 4px; }
+  .row:last-child { padding-bottom: 2px; }
+  .row .a { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .row .l { color: var(--text); font-size: 14px; min-width: 0; }
+  .row .n { flex: none; font-weight: 600; font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .row .n small { margin-left: 6px; font-weight: 400; font-size: 13px; color: var(--text-3); }
+  .row .x { margin-top: 5px; font-size: 13px; line-height: 1.35; color: var(--text-3); }
+  .track { display: block; height: 6px; margin-top: 8px; border-radius: 999px; background: var(--track); overflow: hidden; }
+  .fill { display: block; height: 100%; border-radius: 999px; background: var(--green); min-width: 2px; }
+  .fill.none { min-width: 0; }
+
+  /* ---------- Quand on gratte ---------- */
+  .heat { display: grid; grid-template-columns: 34px repeat(8, minmax(0, 1fr)); gap: 3px; }
+  .heat span { min-height: 28px; display: grid; place-items: center; border-radius: 5px; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .heat .d { place-items: center start; }
+  .heat .h { min-height: 20px; font-size: 11px; }
+  .heat .c { background: var(--card); color: var(--text); }
+  .heat .c.dark { color: var(--green-ink); font-weight: 600; }
 
   /* ---------- Versions ---------- */
-  .adopt { display: grid; grid-template-columns: minmax(200px, 260px) 1fr; gap: 28px; align-items: center; }
-  .adopt .big { font-weight: 600; font-size: clamp(44px, 5vw, 60px); line-height: 1; letter-spacing: -.04em; color: var(--text); font-variant-numeric: tabular-nums; }
-  .adopt .cap { margin-top: 8px; color: var(--text-2); font-size: 14px; }
-  .adopt .cap .tag { font-family: var(--mono); font-size: 13px; color: var(--text); }
-  .segbar { display: flex; gap: 2px; height: 12px; border-radius: 999px; overflow: hidden; }
-  .segbar i { display: block; height: 100%; }
-  .vlist { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0 24px; }
-  .vrow { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--app-line); font-size: 13px; }
-  .vrow .dot { width: 8px; height: 8px; border-radius: 50%; }
-  .vrow .tag { font-family: var(--mono); color: var(--text); }
-  .vrow .c { color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .big { font-weight: 600; font-size: 40px; line-height: 1; letter-spacing: -.035em; color: var(--text); }
+  .tag { font-family: var(--mono); font-size: 13px; }
 
-  /* ---------- À brancher ---------- */
-  .todo { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  .todo li { display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .todo b { display: block; color: var(--text); font-weight: 500; font-size: 15px; }
-  .todo span { display: block; color: var(--text-2); font-size: 14px; margin-top: 2px; max-width: 72ch; }
-  .todo .pill { display: inline-flex; align-items: center; height: 26px; margin: 0; padding: 0 10px; border-radius: 999px; background: var(--muted-surface); color: var(--text-2); font-size: 12px; white-space: nowrap; }
+  .links { list-style: none; margin: 0; padding: 0; }
+  .links li { border-top: 1px solid var(--app-line); }
+  .links li:first-child { border-top: 0; }
+  .links a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; color: var(--text); font-size: 14px; text-decoration: none; }
+  .links a span { color: var(--text-3); font-size: 13px; text-align: right; }
 
   /* ---------- Info-bulle ---------- */
   .tip {
     position: fixed; left: 0; top: 0; z-index: 80; pointer-events: none; opacity: 0;
     padding: 8px 11px; border-radius: 10px; background: var(--glass); border: 1px solid var(--line-2);
-    -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%);
     box-shadow: 0 2px 4px rgba(0,0,0,.3), 0 18px 40px rgba(0,0,0,.5);
     font-size: 13px; line-height: 1.4; color: var(--text-2); white-space: nowrap;
     transition: opacity .15s var(--ease);
   }
   .tip.on { opacity: 1; }
-  .tip b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tip b { color: var(--text); font-weight: 600; }
 
   /* ---------- Connexion ---------- */
   .gate { max-width: 440px; margin: 0 auto; padding: clamp(72px, 16vh, 150px) var(--gut) 80px; text-align: center; position: relative; }
@@ -214,35 +179,34 @@
   .gate .err { color: var(--neg); }
   .gate .again { margin-top: 14px; }
 
-  footer.foot-admin { margin-top: 88px; border-top: 1px solid var(--line); padding: 24px 0 48px; color: var(--text-3); font-size: 13px; }
-
-  @media (max-width: 1000px) {
-    .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 760px) {
-    .cols { grid-template-columns: 1fr; }
-    .adopt { grid-template-columns: 1fr; gap: 18px; }
-    .mrow, .mrow.tall { grid-template-columns: minmax(96px, 1fr) 1fr 52px 44px; gap: 10px; }
-    .nav .stamp { display: none; }
-  }
-  @media (max-width: 480px) {
-    .hero { grid-template-columns: 1fr 1fr; gap: 8px; }
-    .hero .tile { padding: 16px 14px 12px; }
-    .hero .v { font-size: 30px; }
-    .tiles { grid-template-columns: 1fr 1fr; gap: 8px; }
-    .tile { padding: 14px 14px 13px; }
-    .tile .v { font-size: 22px; }
-    .panel { padding: 16px; }
-    .nav-title { display: none; }
-    .blk-head h2 { font-size: 24px; }
-    .mrow, .mrow.tall { grid-template-columns: minmax(0, 1.4fr) 1fr 52px; }
-    .mrow .l { white-space: normal; line-height: 1.3; }
-    .mrow .l small { display: block; margin: 2px 0 0; }
-    .mrow .p { display: none; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .rise { animation: rise .9s var(--ease) backwards; }
-    @keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
+  @media (max-width: 860px) {
+    html { scroll-padding: 64px 0 calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); }
+    .nav-in { height: 56px; }
+    .bar-in { min-height: 62px; }
+    .bar .seg { display: flex; width: 100%; }
+    .bar .seg button { flex: 1; padding: 0 4px; }
+    /* La barre d'onglets quitte le haut pour le bas de l'écran. .bar n'a
+       ni flou ni transformation : elle retiendrait sinon ce bloc fixe. */
+    .tabs {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; gap: 0;
+      padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      background: var(--bg-raise); border-top: 1px solid var(--line-2);
+    }
+    .tab { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 5px; min-height: var(--tabs-h); padding: 0 2px; font-size: 12px; }
+    .tab svg { width: 22px; height: 22px; }
+    .tab[aria-selected="true"]::after { left: 22%; right: 22%; bottom: auto; top: -1px; }
+    .tab[aria-selected="true"] svg { stroke: var(--green); }
+    .tab .badge { position: absolute; top: 5px; left: calc(50% + 6px); }
+    .pane { padding: 20px 0 calc(var(--tabs-h) + 36px + env(safe-area-inset-bottom, 0px)); }
+    .pane h1 { font-size: 27px; }
+    .cap { margin-bottom: 16px; }
+    .tiles, .tiles.four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .tiles + .tiles, .panel + .tiles { margin-top: 8px; }
+    .tile { padding: 13px 14px 12px; }
+    .tile .v { font-size: 24px; }
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    .panel { padding: 16px; border-radius: 16px; }
+    .chart { height: 190px; }
   }
 </style>
 </head>
@@ -269,192 +233,38 @@
     <div class="wrap nav-in">
       <a class="brand" href="/" aria-label="Dooka, accueil du site"><svg class="jeton" aria-hidden="true"><use href="#jeton"/></svg>Dooka <span class="nav-title">· tableau de bord</span></a>
       <div class="nav-cta">
-        <span class="stamp" id="stamp"></span>
-        <button class="btn btn-ghost" id="refresh" type="button"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Actualiser</button>
-        <button class="btn btn-ghost" id="logout" type="button" aria-label="Se déconnecter" title="Se déconnecter"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg></button>
+        <button class="btn btn-ghost ico" id="refresh" type="button" aria-label="Actualiser" title="Actualiser"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+        <button class="btn btn-ghost ico" id="logout" type="button" aria-label="Se déconnecter" title="Se déconnecter"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg></button>
       </div>
     </div>
   </header>
 
-  <main class="wrap" id="content">
-    <section class="top">
-      <div class="top-row">
-        <div>
-          <h1>La vie de Dooka</h1>
-          <p class="lede" id="lede"></p>
-        </div>
-        <div class="seg" id="period" role="group" aria-label="Période des courbes">
-          <button type="button" data-period="1" aria-pressed="false" hidden>24 h</button>
-          <button type="button" data-period="7" aria-pressed="false">7 jours</button>
-          <button type="button" data-period="30" aria-pressed="true">30 jours</button>
-          <button type="button" data-period="90" aria-pressed="false">90 jours</button>
-        </div>
+  <div class="bar">
+    <div class="wrap bar-in">
+      <div class="tabs" id="tabs" role="tablist" aria-label="Rubriques du tableau de bord">
+        <button type="button" class="tab" role="tab" id="t-resume" data-tab="resume" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V7"/><path d="M18 17v-8"/></svg>Résumé<span class="badge" id="badge" hidden></span></button>
+        <button type="button" class="tab" role="tab" id="t-comptes" data-tab="comptes" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Comptes</button>
+        <button type="button" class="tab" role="tab" id="t-jeu" data-tab="jeu" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>Jeu</button>
+        <button type="button" class="tab" role="tab" id="t-couts" data-tab="couts" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Coûts</button>
+        <button type="button" class="tab" role="tab" id="t-app" data-tab="app" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>App et site</button>
       </div>
-      <ul class="toc">
-        <li><a href="#activite">Activité</a></li>
-        <li><a href="#joueurs">Joueurs</a></li>
-        <li><a href="#jeu">Jeu</a></li>
-        <li><a href="#sessions">Sessions</a></li>
-        <li><a href="#social">Social</a></li>
-        <li><a href="#lieux">Lieux</a></li>
-        <li><a href="#couts">Coûts</a></li>
-        <li><a href="#ecrans">Écrans</a></li>
-        <li><a href="#versions">Versions</a></li>
-        <li><a href="#site">Site</a></li>
-        <li><a href="#reglages">Réglages</a></li>
-        <li><a href="#communaute">Communauté</a></li>
-        <li><a href="#a-brancher">À brancher</a></li>
-      </ul>
-      <div class="hero" id="hero"></div>
-    </section>
-
-    <section class="blk" id="activite">
-      <div class="blk-head"><h2>Activité</h2><p id="act-range"></p></div>
-      <div class="panel">
-        <div class="metrics" id="metrics" role="group" aria-label="Indicateur affiché"></div>
-        <div class="chart" id="chart" role="img"></div>
-        <p class="note" id="chart-note"></p>
-        <details class="raw"><summary id="raw-title">Voir les chiffres jour par jour</summary><div class="scroll" id="raw"></div></details>
+      <div class="seg" id="period" role="group" aria-label="Période affichée">
+        <button type="button" data-period="1" aria-pressed="false">24 h</button>
+        <button type="button" data-period="7" aria-pressed="true">7 jours</button>
+        <button type="button" data-period="30" aria-pressed="false">30 jours</button>
+        <button type="button" data-period="90" aria-pressed="false">90 jours</button>
       </div>
-    </section>
+      <p class="month" id="month" hidden></p>
+    </div>
+  </div>
 
-    <section class="blk" id="joueurs">
-      <div class="blk-head"><h2>Joueurs</h2><p>« Actif » = a ouvert l'app. Un compte « jamais revu » n'a pas rouvert l'app après son premier jour.</p></div>
-      <div class="tiles" id="users-tiles"></div>
-      <div class="panel">
-        <div class="panel-h"><h3>Du compte créé au joueur installé</h3><span>part des comptes</span></div>
-        <div id="funnel"></div>
-      </div>
-    </section>
-
-    <section class="blk" id="jeu">
-      <div class="blk-head"><h2>Jeu</h2><p>Tous les tickets notés, en session et d'avant les sessions. Mise = mise saisie, sinon le prix du ticket, comme dans l'app.</p></div>
-      <div class="tiles" id="play-tiles"></div>
-      <div class="panel">
-        <div class="panel-h"><h3>Tickets les plus grattés</h3><span>12 premiers</span></div>
-        <div class="scroll" id="tickets"></div>
-      </div>
-      <div class="panel">
-        <div class="panel-h"><h3>Quand on gratte</h3><span>tickets notés, heure de Paris</span></div>
-        <div class="scroll"><div class="heat" id="heat"></div></div>
-        <div class="heat-key" id="heat-key"></div>
-      </div>
-    </section>
-
-    <section class="blk" id="sessions">
-      <div class="blk-head"><h2>Sessions</h2><p>Médianes sur les sessions où au moins un ticket a été noté. La durée exclut les sessions terminées automatiquement.</p></div>
-      <div class="tiles" id="sess-tiles"></div>
-      <div class="panel">
-        <div class="panel-h"><h3>Les bars où l'on joue le plus</h3><span>par nombre de sessions</span></div>
-        <div class="scroll" id="bars"></div>
-      </div>
-    </section>
-
-    <section class="blk" id="social">
-      <div class="blk-head"><h2>Social</h2><p>Amitiés acceptées, bandes, invitations, notifications de gros gains.</p></div>
-      <div class="tiles" id="social-tiles"></div>
-    </section>
-
-    <section class="blk" id="lieux">
-      <div class="blk-head"><h2>Lieux et carte</h2><p>Les lieux en cache évitent un appel Google à chaque ouverture de fiche.</p></div>
-      <div class="tiles" id="places-tiles"></div>
-      <div class="cols">
-        <div class="panel">
-          <div class="panel-h"><h3>Lieux connus</h3><span id="places-total"></span></div>
-          <div id="places-meters"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-h"><h3>Appels limités, dernières 24 h</h3><span>quotas par compte</span></div>
-          <div id="quotas"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="blk" id="couts">
-      <div class="blk-head"><h2>Coûts et capacité</h2><p id="costs-lede">Google facture chaque type d'appel au-delà d'une gratuité mensuelle. Supabase plafonne son offre gratuite.</p></div>
-      <div class="tiles" id="costs-tiles"></div>
-      <div class="cols">
-        <div class="panel">
-          <div class="panel-h"><h3>Gratuité Google du mois</h3><span>appels ce mois-ci</span></div>
-          <div id="google-meters"></div>
-          <p class="note">Tarifs publics de l'API Places « legacy », en dollars (novembre 2026). L'affichage de la carte (SDK Maps) est gratuit. La facture exacte reste dans la console Google Cloud.</p>
-        </div>
-        <div class="panel">
-          <div class="panel-h"><h3>Offre gratuite Supabase</h3><span>part utilisée</span></div>
-          <div id="supa-meters"></div>
-          <p class="note">Le trafic sortant (5 Go par mois) et les appels de fonctions (500 000 par mois) ne se lisent que dans le tableau de bord Supabase.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="blk" id="ecrans">
-      <div class="blk-head"><h2>Écrans ouverts</h2><p>Un total par écran et par jour, sans compte ni appareil (depuis la 0099).</p></div>
-      <div class="panel">
-        <div class="panel-h"><h3>Sur 30 jours</h3><span id="screens-total"></span></div>
-        <div id="screens"></div>
-      </div>
-    </section>
-
-    <section class="blk" id="versions">
-      <div class="blk-head"><h2>Versions et téléchargements</h2><p>Version remontée par l'app à chaque ouverture. L'APK de GitHub servait avant Google Play ; les installations Play sont dans « Pas encore branché ».</p></div>
-      <div class="panel">
-        <div class="adopt">
-          <div id="adopt-figure"></div>
-          <div><div class="segbar" id="segbar"></div><div class="vlist" id="vlist"></div></div>
-        </div>
-      </div>
-      <div class="panel">
-        <div class="panel-h"><h3>Téléchargements de l'APK</h3><span id="dl-total"></span></div>
-        <div class="scroll" id="downloads"><p class="note">Chargement…</p></div>
-      </div>
-    </section>
-
-    <section class="blk" id="site">
-      <div class="blk-head"><h2>Site dooka.fr</h2><p id="site-lede">Pages vues, comptées sans cookie. Un navigateur qui demande à ne pas être suivi n'est pas compté.</p></div>
-      <div class="tiles" id="site-tiles"></div>
-      <div class="cols">
-        <div class="panel">
-          <div class="panel-h"><h3>Pages</h3><span id="site-pages-total"></span></div>
-          <div id="site-pages"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-h"><h3>Provenance</h3><span>arrivées sur le site</span></div>
-          <div id="site-sources"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="blk" id="reglages">
-      <div class="blk-head"><h2>Réglages</h2><p>Combien de comptes ont activé chaque réglage. Rien ne dit lesquels.</p></div>
-      <div class="cols">
-        <div class="panel">
-          <div class="panel-h"><h3>Jeu responsable</h3><span>part des comptes</span></div>
-          <div id="rg"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-h"><h3>Notifications et partage</h3><span>part des comptes</span></div>
-          <div id="notifs"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="blk" id="communaute">
-      <div class="blk-head"><h2>Communauté et catalogue</h2><p>Suggestions des joueurs, signalements, tickets du catalogue.</p></div>
-      <div class="tiles" id="community-tiles"></div>
-    </section>
-
-    <section class="blk" id="a-brancher">
-      <div class="blk-head"><h2>Pas encore branché</h2><p>Ces chiffres vivent chez des tiers, qui seuls peuvent en ouvrir l'accès. Ils arriveront dans la base par un relevé, sans clé dans cette page.</p></div>
-      <ul class="todo">
-        <li><div><b>Coût Anthropic</b><span>Le tri des suggestions sur GitHub : coût de chaque passage, total du mois. Il faut un secret de plus dans GitHub.</span></div><span class="pill">à brancher</span></li>
-        <li><div><b>Google Play</b><span>Installations, désinstallations, appareils actifs, notes (rapports quotidiens de la Play Console). Il faut un compte de service invité dans la Play Console.</span></div><span class="pill">à brancher</span></li>
-        <li><div><b>App Store</b><span>Mêmes chiffres côté iPhone, par l'API d'App Store Connect.</span></div><span class="pill">après la sortie</span></li>
-        <li><div><b>Facture Google exacte</b><span>Export de facturation de Google Cloud, si l'estimation de « Coûts et capacité » ne suffit plus.</span></div><span class="pill">si besoin</span></li>
-      </ul>
-    </section>
+  <main class="wrap">
+    <section class="pane" role="tabpanel" id="p-resume" aria-labelledby="t-resume" tabindex="-1"></section>
+    <section class="pane" role="tabpanel" id="p-comptes" aria-labelledby="t-comptes" tabindex="-1" hidden></section>
+    <section class="pane" role="tabpanel" id="p-jeu" aria-labelledby="t-jeu" tabindex="-1" hidden></section>
+    <section class="pane" role="tabpanel" id="p-couts" aria-labelledby="t-couts" tabindex="-1" hidden></section>
+    <section class="pane" role="tabpanel" id="p-app" aria-labelledby="t-app" tabindex="-1" hidden></section>
   </main>
-
-  <footer class="foot-admin"><div class="wrap">Outil interne. Des totaux seulement : aucun nom, aucun e-mail, aucune position ne sort de la base.</div></footer>
 </div>
 
 <div class="tip" id="tip" role="tooltip"></div>
@@ -470,25 +280,26 @@
   'use strict';
 
   // Même projet que l'app. La clé anon est publiable par conception :
-  // elle n'ouvre que ce que les politiques RLS autorisent, et admin_kpis
-  // vérifie elle-même le rôle administrateur côté serveur. Masquer cette
-  // page ne protégerait donc rien — c'est la base qui refuse.
+  // elle n'ouvre que ce que les politiques RLS autorisent, et les fonctions
+  // admin_* vérifient elles-mêmes le rôle administrateur côté serveur.
+  // Masquer cette page ne protégerait donc rien — c'est la base qui refuse.
   const SUPABASE_URL = 'https://ybnacpzicldzsmmypupj.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlibmFjcHppY2xkenNtbXlwdXBqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQyODg4OTAsImV4cCI6MjA5OTg2NDg5MH0.zk6cs62vw1Xx2IfL5UX88XWmXFYMdxU75qCkp_f7DCs';
-  const GITHUB_RELEASES = 'https://api.github.com/repos/TeamDooka/dooka/releases?per_page=100';
 
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+  const PARIS = 'Europe/Paris';
   const $ = function (id) { return document.getElementById(id); };
   const nf = new Intl.NumberFormat('fr-FR');
   const nf1 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
   const nf2 = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const dayFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
-  const shortFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
-  const longFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-  // Les heures d'admin_dernieres_24h arrivent en UTC : affichées à Paris.
-  const hourFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
-  const whenFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+  const fmt = function (o) { return new Intl.DateTimeFormat('fr-FR', Object.assign({ timeZone: PARIS }, o)); };
+  const dayFmt = fmt({ weekday: 'short', day: 'numeric', month: 'short' });
+  const shortFmt = fmt({ day: 'numeric', month: 'short' });
+  const longFmt = fmt({ day: 'numeric', month: 'long', year: 'numeric' });
+  const monthFmt = fmt({ month: 'long', year: 'numeric' });
+  const hourFmt = fmt({ hour: '2-digit', minute: '2-digit' });
+  const whenFmt = fmt({ weekday: 'short', hour: '2-digit', minute: '2-digit' });
   const NBSP = ' ';
   const MINUS = '−';
 
@@ -500,45 +311,101 @@
   function num(v) { return Number(v) || 0; }
   function n(v) { return nf.format(num(v)); }
   // Règle des montants exacts (DESIGN.md) : deux décimales, virgule,
-  // espace insécable avant €.
+  // espace insécable avant €. Ronds quand la place manque.
   function eur(v) { return nf2.format(num(v)) + NBSP + '€'; }
   function eurShort(v) { return nf.format(Math.round(num(v))) + NBSP + '€'; }
-  // Un net est signé : vert s'il est positif, rouge s'il est négatif.
+  function usd(v) { v = num(v); return (v > 0 && v < 0.01 ? '< 0,01' : nf2.format(v)) + NBSP + '$'; }
   function signed(v) {
     v = num(v);
-    if (v > 0) return '<span class="pos">+' + eur(v) + '</span>';
-    if (v < 0) return '<span class="neg">' + MINUS + eur(-v) + '</span>';
-    return '<span class="zero">' + eur(0) + '</span>';
+    if (v > 0) return '<span class="pos">+' + eurShort(v) + '</span>';
+    if (v < 0) return '<span class="neg">' + MINUS + eurShort(-v) + '</span>';
+    return eurShort(0);
   }
   function pct(a, b) { return num(b) ? Math.round((100 * num(a)) / num(b)) + NBSP + '%' : '—'; }
-  function day(d) { return new Date(d + 'T12:00:00'); }
+  function day(d) { return new Date(d + 'T12:00:00Z'); }
   function plural(v, one, many) { return n(v) + NBSP + (num(v) > 1 ? many : one); }
   function maxOf(list, key) { return Math.max.apply(null, list.map(function (x) { return num(x[key]); }).concat([1])); }
   function sumOf(list, key) { return list.reduce(function (s, x) { return s + num(x[key]); }, 0); }
+  function mo(bytes) {
+    const v = num(bytes) / 1048576;
+    return (v < 10 ? nf1 : nf).format(v < 10 ? v : Math.round(v)) + NBSP + 'Mo';
+  }
 
   function tile(label, value, sub) {
-    return '<div class="tile"><div class="k">' + esc(label) + '</div>' +
-      '<div class="v">' + value + '</div>' +
-      (sub ? '<div class="s">' + sub + '</div>' : '') + '</div>';
+    return '<div class="tile"><span class="k">' + esc(label) + '</span><span class="v">' + value + '</span>' +
+      (sub ? '<span class="s">' + sub + '</span>' : '') + '</div>';
   }
-
-  function gauge(value, max, dim) {
-    const w = max ? Math.max(0, Math.min(100, (100 * num(value)) / max)) : 0;
-    return '<span class="track"><span class="fill' + (dim ? ' dim' : '') + (w ? '' : ' none') + '" style="width:' + w.toFixed(1) + '%"></span></span>';
-  }
-
-  // Une rangée : libellé, jauge, valeur, part. La jauge est relative à
-  // `max` (le total des comptes, ou la plus grande valeur de la liste) ;
-  // la part l'est à `of`, qui vaut `max` par défaut.
-  // `text` remplace la valeur affichée (des mégaoctets, par exemple) ;
-  // `tall` passe la note sous le libellé.
-  function meter(label, value, max, opts) {
+  // Libellé et valeur sur une ligne, jauge dessous. `max` null : pas de jauge.
+  function row(label, value, part, max, opts) {
     opts = opts || {};
-    return '<div class="mrow' + (opts.tall ? ' tall' : '') + '"><span class="l" title="' + esc(label) + '">' + esc(label) +
-      (opts.note ? '<small>' + esc(opts.note) + '</small>' : '') + '</span>' +
-      gauge(value, max, opts.dim) +
-      '<span class="n">' + (opts.text != null ? esc(opts.text) : n(value)) + '</span>' +
-      '<span class="p">' + (opts.share === false ? '' : pct(value, opts.of || max)) + '</span></div>';
+    const w = max ? Math.max(0, Math.min(100, (100 * num(part)) / max)) : 0;
+    return '<div class="row"><div class="a"><span class="l">' + esc(label) + '</span><span class="n">' + value +
+      (opts.side ? '<small>' + opts.side + '</small>' : '') + '</span></div>' +
+      (max == null ? '' : '<span class="track"><span class="fill' + (w ? '' : ' none') + '" style="width:' + w.toFixed(1) + '%"></span></span>') +
+      (opts.note ? '<div class="x">' + opts.note + '</div>' : '') + '</div>';
+  }
+  function panel(title, side, body) {
+    return '<div class="panel"><div class="panel-h"><h3>' + esc(title) + '</h3><span>' + (side || '') + '</span></div>' + body + '</div>';
+  }
+  function empty(text) { return '<p class="note">' + esc(text) + '</p>'; }
+
+  // ── État ───────────────────────────────────────────────────────────
+  // `data` : la réponse d'admin_tableau (0188) pour chaque période déjà
+  // demandée ; `c` : les compteurs (0137), les mêmes pour toutes. `shown`
+  // est la période à l'écran, `period` celle qu'on vient de demander.
+  const TABS = ['resume', 'comptes', 'jeu', 'couts', 'app'];
+  const PERIODS = [1, 7, 30, 90];
+  const state = { data: {}, c: null, period: 7, shown: 7, tab: 'resume', metric: 'tickets' };
+  try {
+    const saved = JSON.parse(localStorage.getItem('dooka-admin') || '{}');
+    if (PERIODS.indexOf(saved.period) !== -1) state.period = saved.period;
+    if (TABS.indexOf(saved.tab) !== -1) state.tab = saved.tab;
+    if (typeof saved.metric === 'string') state.metric = saved.metric;
+  } catch (e) { /* stockage indisponible : on garde les défauts */ }
+  function remember() {
+    try { localStorage.setItem('dooka-admin', JSON.stringify({ period: state.period, tab: state.tab, metric: state.metric })); } catch (e) { /* rien */ }
+  }
+  function k() { return state.data[state.shown]; }
+  function hourly() { return state.shown === 1; }
+
+  // ── La période ─────────────────────────────────────────────────────
+  function caption() {
+    const d = k(), from = new Date(d.debut), now = new Date(d.generated_at);
+    return (hourly()
+      ? 'Depuis ' + whenFmt.format(from)
+      : 'Du ' + shortFmt.format(from) + ' au ' + shortFmt.format(now)) + ' · relevé à ' + hourFmt.format(now);
+  }
+  // Les compteurs de 0137 et les écrans n'ont pas d'heure : sur 24 h, ils
+  // disent « aujourd'hui », et on l'écrit.
+  function dailyText() { return hourly() ? 'aujourd\'hui' : 'sur ' + state.shown + ' jours'; }
+
+  // La même durée juste avant, arrêtée à la même heure. Un nombre et non un pourcentage : à cette
+  // échelle, « +100 % » veut souvent dire 1 de plus.
+  // Rien sur 90 jours, l'historique est trop court. Et `play` : les parties
+  // d'avant le 1er décembre 2026 ont été effacées le 2 (ménage de la base),
+  // les comparer ferait croire à une envolée.
+  const MENAGE = Date.parse('2026-12-01T00:00:00+01:00');
+  function versus(key, play, f) {
+    const d = k();
+    if (state.shown === 90) return '';
+    if (play && Date.parse(d.debut) - state.shown * 864e5 < MENAGE) return '';
+    const a = num(d.periode.maintenant[key]), b = num(d.periode.avant[key]);
+    if (!a && !b) return '';
+    if (a === b) return 'comme avant';
+    return (a > b ? '↗' : '↘') + ' contre ' + (f || n)(b) + ' avant';
+  }
+
+  // ── Compteurs (0137) ───────────────────────────────────────────────
+  function cnt(obj, key) { return num(obj && obj[key]); }
+  function since(family) { return (state.c && state.c.depuis && state.c.depuis[family]) || null; }
+  // Totaux par clé sur la période, pour les clés d'une famille.
+  function counted(prefix) {
+    const from = (k().serie[k().serie.length - 1].jour), first = hourly() ? from : k().serie[0].jour;
+    const out = {};
+    ((state.c && state.c.jours) || []).forEach(function (r) {
+      if (r.day >= first && r.cle.indexOf(prefix) === 0) out[r.cle.slice(prefix.length)] = num(out[r.cle.slice(prefix.length)]) + num(r.n);
+    });
+    return Object.keys(out).map(function (key) { return { key: key, n: out[key] }; }).sort(function (a, b) { return b.n - a.n; });
   }
 
   // ── Info-bulle ─────────────────────────────────────────────────────
@@ -548,243 +415,322 @@
     tip.classList.add('on');
     const r = tip.getBoundingClientRect();
     const left = Math.min(window.innerWidth - r.width - 8, Math.max(8, x - r.width / 2));
-    let top = y - r.height - 14;
+    let top = y - r.height - 18;
     if (top < 8) top = y + 18;
     tip.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px)';
   }
   function hideTip() { tip.classList.remove('on'); }
 
-  // ── Graphiques ─────────────────────────────────────────────────────
-  // Une graduation « ronde » : 1, 2 ou 5 × 10^k au-dessus du maximum.
+  // ── Courbe ─────────────────────────────────────────────────────────
+  // Une graduation « ronde » : 1, 2 ou 5 × 10^k au-dessus du maximum, et
+  // jamais de demi-ticket au milieu de l'axe.
   function niceMax(v) {
-    if (v <= 0) return 1;
+    if (v <= 2) return 2;
     const p = Math.pow(10, Math.floor(Math.log10(v)));
     const m = v / p;
-    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+    const max = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 4 ? 4 : m <= 6 ? 6 : 10) * p;
+    return max % 2 ? max + 1 : max;
   }
-
   // Barres arrondies en haut seulement, posées sur la ligne de base.
   function barPath(x, y, w, h, r) {
     r = Math.min(r, w / 2, h);
     return 'M' + x + ' ' + (y + h) + 'V' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y +
       'H' + (x + w - r) + 'Q' + (x + w) + ' ' + y + ' ' + (x + w) + ' ' + (y + r) + 'V' + (y + h) + 'Z';
   }
-
   // Le viewBox est réglé sur la largeur réelle mesurée : étirer un SVG
-  // fixe déformerait les arrondis et les points.
-  function drawChart(host, series, opts) {
-    const W = Math.max(280, Math.round(host.clientWidth));
-    const H = host.clientHeight || 240;
-    const L = 48, R = 4, T = 10, B = 26;
+  // fixe déformerait les arrondis.
+  function drawChart(host, series, m) {
+    const W = Math.max(260, Math.round(host.clientWidth));
+    const H = host.clientHeight || 200;
+    const L = m.unit === 'eur' ? 48 : 32, R = 2, T = 10, B = 26;
     const pw = W - L - R, ph = H - T - B;
-    const values = series.map(function (d) { return d.v; });
-    const max = niceMax(Math.max.apply(null, values.concat([0])));
-    const count = values.length;
-    const slot = pw / count;
-    const fmt = opts.unit === 'eur' ? eurShort : n;
-    const axisFmt = opts.hours ? hourFmt : shortFmt, tipFmt = opts.hours ? whenFmt : dayFmt;
-    const y = function (v) { return T + ph - (v / max) * ph; };
-    const cx = function (i) { return L + slot * (i + 0.5); };
+    const max = niceMax(Math.max.apply(null, series.map(function (d) { return d.v; }).concat([0])));
+    const count = series.length, slot = pw / count;
+    const axis = m.unit === 'eur' ? eurShort : n;
+    const axisFmt = hourly() ? hourFmt : shortFmt, tipFmt = hourly() ? whenFmt : dayFmt;
 
     let out = '';
     [0, 0.5, 1].forEach(function (f) {
       const gy = T + ph - f * ph;
       out += '<line class="' + (f === 0 ? 'base' : 'grid') + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '"/>';
-      out += '<text class="ax" x="' + (L - 8) + '" y="' + (gy + 4) + '" text-anchor="end">' + esc(fmt(max * f)) + '</text>';
+      out += '<text class="ax" x="' + (L - 8) + '" y="' + (gy + 4) + '" text-anchor="end">' + esc(axis(max * f)) + '</text>';
     });
-
-    // Trois dates : début, milieu, fin. Davantage se chevaucherait sur mobile.
-    [0, Math.floor((count - 1) / 2), count - 1].forEach(function (i, k) {
-      const anchor = k === 0 ? 'start' : k === 2 ? 'end' : 'middle';
-      const x = k === 0 ? L : k === 2 ? W - R : cx(i);
-      out += '<text class="ax" x="' + x + '" y="' + (H - 6) + '" text-anchor="' + anchor + '">' + esc(axisFmt.format(series[i].d)) + '</text>';
+    // Trois dates : début, milieu, fin. Davantage se chevaucherait.
+    [0, Math.floor((count - 1) / 2), count - 1].forEach(function (i, j) {
+      const x = j === 0 ? L : j === 2 ? W - R : L + slot * (i + 0.5);
+      out += '<text class="ax" x="' + x + '" y="' + (H - 6) + '" text-anchor="' + ['start', 'middle', 'end'][j] + '">' + esc(axisFmt.format(series[i].d)) + '</text>';
     });
-
-    if (opts.kind === 'line') {
-      const pts = values.map(function (v, i) { return cx(i).toFixed(1) + ' ' + y(v).toFixed(1); });
-      const line = 'M' + pts.join(' L');
-      const area = line + ' L' + cx(count - 1).toFixed(1) + ' ' + (T + ph) + ' L' + cx(0).toFixed(1) + ' ' + (T + ph) + ' Z';
-      out += '<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3CC278" stop-opacity=".22"/><stop offset="1" stop-color="#3CC278" stop-opacity="0"/></linearGradient></defs>';
-      out += '<path d="' + area + '" fill="url(#ga)"/>';
-      out += '<path d="' + line + '" fill="none" stroke="#3CC278" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
-      out += '<line class="cross" x1="0" x2="0" y1="' + T + '" y2="' + (T + ph) + '" visibility="hidden"/>';
-      out += '<circle class="dot" r="4.5" fill="#3CC278" stroke="#0F1311" stroke-width="2" visibility="hidden"/>';
-    } else {
-      // 2 px d'écart entre les barres, arrondi de 4 px quand elles sont
-      // assez larges pour le porter.
-      const bw = Math.max(1, slot - 2);
-      const rr = bw >= 8 ? 4 : bw >= 4 ? 2 : 0;
-      values.forEach(function (v, i) {
-        if (v <= 0) return;
-        const h = Math.max(2, (v / max) * ph);
-        out += '<path class="bar" data-i="' + i + '" d="' + barPath(L + slot * i + 1, T + ph - h, bw, h, rr) + '"/>';
-      });
-    }
-    // Une seule zone de survol, l'indice est déduit de la position :
-    // bien plus large que la barre, et rien à recâbler au redessin.
+    const bw = Math.min(36, Math.max(1, slot - 2));
+    const rr = bw >= 8 ? 4 : bw >= 4 ? 2 : 0;
+    series.forEach(function (d, i) {
+      if (d.v <= 0) return;
+      const h = Math.max(2, (d.v / max) * ph);
+      out += '<path class="bar-m" data-i="' + i + '" d="' + barPath(L + slot * (i + 0.5) - bw / 2, T + ph - h, bw, h, rr) + '"/>';
+    });
+    // Une seule zone de survol, l'indice est déduit de la position : bien
+    // plus large que la barre, ce qu'il faut à un doigt.
     out += '<rect x="' + L + '" y="0" width="' + pw + '" height="' + H + '" fill="transparent"/>';
-
-    host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '">' + out + '</svg>';
+    host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + out + '</svg>';
 
     const svg = host.firstChild;
-    const cross = svg.querySelector('.cross'), dot = svg.querySelector('.dot');
-    let lastOn = null;
-    svg.addEventListener('pointermove', function (e) {
+    let on = null;
+    function show(e) {
       const rect = svg.getBoundingClientRect();
-      const sx = ((e.clientX - rect.left) / rect.width) * W;
-      const i = Math.max(0, Math.min(count - 1, Math.floor((sx - L) / slot)));
-      const d = series[i];
-      if (cross) {
-        cross.setAttribute('x1', cx(i)); cross.setAttribute('x2', cx(i)); cross.setAttribute('visibility', 'visible');
-        dot.setAttribute('cx', cx(i)); dot.setAttribute('cy', y(d.v)); dot.setAttribute('visibility', 'visible');
-      } else {
-        if (lastOn) lastOn.classList.remove('on');
-        lastOn = svg.querySelector('.bar[data-i="' + i + '"]');
-        if (lastOn) lastOn.classList.add('on');
-      }
-      showTip(esc(tipFmt.format(d.d)) + ' · <b>' + esc(opts.unit === 'eur' ? eur(d.v) : n(d.v)) + '</b> ' + esc(opts.suffix || ''), e.clientX, e.clientY);
-    });
-    svg.addEventListener('pointerleave', function () {
-      hideTip();
-      if (lastOn) lastOn.classList.remove('on');
-      if (cross) { cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); }
-    });
+      const i = Math.max(0, Math.min(count - 1, Math.floor((((e.clientX - rect.left) / rect.width) * W - L) / slot)));
+      if (on) on.classList.remove('on');
+      on = svg.querySelector('.bar-m[data-i="' + i + '"]');
+      if (on) on.classList.add('on');
+      showTip(esc(tipFmt.format(series[i].d)) + ' · <b>' + esc(m.unit === 'eur' ? eur(series[i].v) : n(series[i].v)) + '</b>', e.clientX, e.clientY);
+    }
+    function clear() { hideTip(); if (on) on.classList.remove('on'); }
+    svg.addEventListener('pointerdown', show);
+    svg.addEventListener('pointermove', show);
+    svg.addEventListener('pointerleave', clear);
+    svg.addEventListener('pointercancel', clear);
   }
 
-  // Petite courbe des tuiles du haut : pas d'axe, juste la forme.
-  let sparkId = 0;
-  function spark(values) {
-    const W = 240, H = 44, P = 3, count = values.length;
-    if (count < 2) return '';
-    const max = Math.max.apply(null, values.concat([1]));
-    const min = Math.min.apply(null, values);
-    // Une courbe cumulée part de loin : on la cadre sur sa propre plage,
-    // sinon elle n'est qu'un trait plat en haut de la tuile.
-    const base = values[0] > 0 && min === values[0] ? min : 0;
-    const span = Math.max(1, max - base);
-    const x = function (i) { return (i * W) / (count - 1); };
-    const y = function (v) { return H - P - ((v - base) / span) * (H - P * 2); };
-    const line = 'M' + values.map(function (v, i) { return x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' L');
-    const area = line + ' L' + W + ' ' + H + ' L0 ' + H + ' Z';
-    const id = 'sp' + (sparkId++);
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
-      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3CC278" stop-opacity=".2"/><stop offset="1" stop-color="#3CC278" stop-opacity="0"/></linearGradient></defs>' +
-      '<path d="' + area + '" fill="url(#' + id + ')"/>' +
-      '<path d="' + line + '" fill="none" stroke="#3CC278" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
-  }
-
-  // ── État ───────────────────────────────────────────────────────────
-  // `period` : 1 (les dernières 24 h, heure par heure), 7, 30 ou 90 jours.
-  const state = { k: null, h: null, releases: [], period: 30, metric: 'plays' };
-  try {
-    const saved = JSON.parse(localStorage.getItem('dooka-admin') || '{}');
-    if ([1, 7, 90].indexOf(saved.period) !== -1) state.period = saved.period;
-    if (typeof saved.metric === 'string') state.metric = saved.metric;
-  } catch (e) { /* stockage indisponible : on garde les défauts */ }
-  function remember() {
-    try { localStorage.setItem('dooka-admin', JSON.stringify({ period: state.period, metric: state.metric })); } catch (e) { /* rien */ }
-  }
-
-  // Les comptes cumulés se déduisent du total : on remonte le temps en
-  // retirant les inscriptions de chaque jour. Un compte supprimé n'est
-  // plus dans le total, la courbe est donc celle des comptes encore là.
-  function cumulative(daily, total) {
-    let acc = total;
-    return daily.slice().reverse().map(function (d) {
-      const v = acc;
-      acc -= num(d.signups);
-      return v;
-    }).reverse();
-  }
-
+  // ── Résumé ─────────────────────────────────────────────────────────
+  // Chaque tuile est aussi le bouton de sa courbe : un seul endroit pour
+  // le chiffre, pas un chiffre et une pastille qui le répète.
   const METRICS = [
-    { key: 'plays', label: 'Tickets grattés', suffix: 'tickets' },
-    { key: 'staked', label: 'Misé', unit: 'eur' },
-    { key: 'won', label: 'Gagné', unit: 'eur' },
-    { key: 'players', label: 'Joueurs', suffix: 'comptes ont joué' },
-    { key: 'sessions', label: 'Sessions', suffix: 'sessions' },
-    { key: 'signups', label: 'Inscriptions', suffix: 'inscriptions' },
-    // `daily` : compté par jour seulement, absent du filtre 24 h.
-    { key: 'screens', label: 'Écrans ouverts', suffix: 'ouvertures', daily: true },
-    { key: 'google', label: 'Appels Google', suffix: 'appels', since: 'google', daily: true },
-    { key: 'visits', label: 'Pages vues du site', suffix: 'pages vues', since: 'site', daily: true },
-    { key: 'cumul', label: 'Comptes', kind: 'line', suffix: 'comptes' }
+    { key: 'tickets', label: 'Tickets grattés', play: true, note: 'En session, en solo et dans les calendriers.' },
+    { key: 'joueurs', label: 'Ont joué', play: true, note: 'Comptes distincts ayant noté au moins un ticket. Un joueur présent plusieurs jours compte une fois dans le total, et une fois par barre.' },
+    { key: 'sessions', label: 'Sessions', play: true, note: 'Sessions ouvertes, même sans ticket.' },
+    { key: 'inscriptions', label: 'Nouveaux comptes', note: 'Comptes créés et toujours existants.' },
+    { key: 'mise', label: 'Misé', unit: 'eur', play: true, note: 'Mise saisie, sinon le prix du ticket.' },
+    { key: 'gain', label: 'Gagné', unit: 'eur', play: true, note: 'Gains notés par les joueurs.' }
   ];
-  const NOTES = {
-    plays: 'Tickets notés chaque jour, en session ou non.',
-    staked: 'Somme des mises du jour.',
-    won: 'Somme des gains déclarés du jour.',
-    players: 'Comptes distincts ayant noté au moins un ticket ce jour-là. Les invités sans compte ne sont pas comptés.',
-    sessions: 'Sessions ouvertes ce jour-là.',
-    signups: 'Comptes créés ce jour-là et toujours existants.',
-    screens: 'Ouvertures d\'écran comptées par l\'app (0099). Les versions plus anciennes ne comptent rien.',
-    google: 'Appels envoyés à Google par la carte (recherches, fiches de bar), hors fiches servies par le cache.',
-    visits: 'Pages vues sur dooka.fr, sans cookie.',
-    cumul: 'Comptes encore existants, reconstitués à partir des dates d\'inscription.'
-  };
+  function renderResume() {
+    const d = k(), now = d.periode.maintenant, todo = d.a_traiter;
+    const m = METRICS.filter(function (x) { return x.key === state.metric; })[0] || METRICS[0];
+    const todoText = [
+      num(todo.signalements) ? plural(todo.signalements, 'signalement', 'signalements') : '',
+      num(todo.suggestions) ? plural(todo.suggestions, 'suggestion', 'suggestions') : ''
+    ].filter(Boolean).join(' et ');
+    const cost = monthCost();
 
-  // ── Compteurs (0137) ───────────────────────────────────────────────
-  // admin_compteurs renvoie des totaux par jour et par clé (google:nearby,
-  // site:/, compte_supprime…). Ils sont rangés dans les jours d'admin_kpis
-  // pour que le graphique d'activité les montre comme le reste.
-  function cnt(obj, key) { return num(obj && obj[key]); }
-  function prefixed(obj, prefix) {
-    const out = [];
-    for (let k in obj) if (Object.prototype.hasOwnProperty.call(obj, k) && k.indexOf(prefix) === 0) out.push({ key: k.slice(prefix.length), n: num(obj[k]) });
-    return out.sort(function (a, b) { return b.n - a.n; });
+    $('p-resume').innerHTML = '<h1>Résumé</h1><p class="cap">' + esc(caption()) + '</p>' +
+      (todoText ? '<p class="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg><span>À traiter dans l\'app : ' + todoText + '.</span></p>' : '') +
+      '<div class="tiles" role="group" aria-label="Indicateur affiché sur la courbe">' + METRICS.map(function (x) {
+        const f = x.unit === 'eur' ? eurShort : n;
+        return '<button type="button" class="tile" data-m="' + x.key + '" aria-pressed="' + (x.key === m.key) + '"><span class="k">' + esc(x.label) + '</span>' +
+          '<span class="v">' + f(now[x.key]) + '</span><span class="s">' + (versus(x.key, x.play, f) || '&nbsp;') + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="panel"><div class="panel-h"><h3>' + esc(m.label) + '</h3><span>' + (hourly() ? 'heure par heure' : 'jour par jour') + '</span></div>' +
+      '<div class="chart" id="chart" role="img"></div><p class="note">' + esc(m.note) + '</p>' +
+      '<details class="raw"><summary>Voir les chiffres</summary><div class="scroll" tabindex="0" role="region" aria-label="Chiffres détaillés">' + rawTable(d.serie) + '</div></details></div>' +
+      '<div class="tiles four">' +
+      tile('Comptes actifs', n(d.actifs), pct(d.actifs, d.comptes.total) + ' des comptes ont ouvert l\'app') +
+      tile('Comptes au total', n(d.comptes.total), pct(d.comptes.revenus, d.comptes.anciens) + ' sont revenus') +
+      tile('Coûts du mois', cost ? usd(cost.total) : '—', cost ? covered() : 'compteurs indisponibles') +
+      tile('Sessions en cours', n(todo.sessions_ouvertes), 'en ce moment') + '</div>';
+
+    const host = $('chart');
+    host.setAttribute('aria-label', m.label + ', ' + (hourly() ? 'par heure sur 24 heures' : 'par jour sur ' + state.shown + ' jours') + '. Le détail est dans le tableau sous la courbe.');
+    if (state.tab === 'resume') {
+      drawChart(host, d.serie.map(function (r) { return { d: new Date(r.debut), v: num(r[m.key]) }; }), m);
+    }
   }
-  // Premier jour compté d'une famille, ou celui du premier compteur posé.
-  function since(family) {
-    const d = state.c && state.c.depuis || {};
-    if (d[family]) return d[family];
-    const all = Object.keys(d).map(function (k) { return d[k]; }).sort();
-    return all[0] || null;
-  }
-  function sinceText(family) {
-    const d = since(family);
-    return d ? 'Compté depuis le ' + longFmt.format(day(d)) + '.' : 'Compteur pas encore en place.';
-  }
-  function mergeCounters() {
-    const byDay = {};
-    ((state.c && state.c.jours) || []).forEach(function (r) {
-      const d = byDay[r.day] || (byDay[r.day] = { google: 0, visits: 0, deleted: 0 });
-      if (r.cle.indexOf('google:') === 0 && r.cle !== 'google:details_cache') d.google += num(r.n);
-      else if (r.cle.indexOf('site:') === 0) d.visits += num(r.n);
-      else if (r.cle === 'compte_supprime') d.deleted += num(r.n);
-    });
-    (state.k.daily || []).forEach(function (d) {
-      const x = byDay[d.day] || {};
-      d.google = num(x.google); d.visits = num(x.visits); d.deleted = num(x.deleted);
-    });
-  }
-  // Somme d'une clé sur les jours de la période choisie.
-  function periodCount(match) {
-    const from = (periodDays()[0] || {}).day || '';
-    return ((state.c && state.c.jours) || []).reduce(function (s, r) {
-      return r.day >= from && match(r.cle) ? s + num(r.n) : s;
-    }, 0);
-  }
-  function usd(v) { return nf2.format(num(v)) + NBSP + '$'; }
-  function mo(bytes) {
-    const v = num(bytes) / 1048576;
-    return (v < 10 ? nf1 : nf).format(v) + NBSP + 'Mo';
+  function rawTable(serie) {
+    const f = hourly() ? whenFmt : dayFmt;
+    const cols = [['Tickets', 'tickets', n], ['Joueurs', 'joueurs', n], ['Sessions', 'sessions', n], ['Comptes', 'inscriptions', n], ['Misé', 'mise', eur], ['Gagné', 'gain', eur]];
+    return '<table class="t"><thead><tr><th>' + (hourly() ? 'Heure' : 'Jour') + '</th>' +
+      cols.map(function (c) { return '<th class="n">' + c[0] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      serie.slice().reverse().map(function (r) {
+        return '<tr><td>' + esc(f.format(new Date(r.debut))) + '</td>' +
+          cols.map(function (c) { return '<td class="n">' + c[2](r[c[1]]) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table>';
   }
 
-  // Tarifs publics de l'API Places « legacy » (celle qu'appelle
-  // google-maps-proxy), novembre 2026 : une gratuité par type d'appel et par
-  // mois, puis un prix pour 1 000 appels. À revoir si Google les change.
+  // ── Comptes ────────────────────────────────────────────────────────
+  function renderComptes() {
+    const d = k(), now = d.periode.maintenant, c = d.comptes, t = num(c.total);
+    const gone = counted('compte_supprime');
+    const deleted = gone.filter(function (x) { return x.key === ''; })[0];
+    const early = gone.filter(function (x) { return x.key === ':moins_1j'; })[0];
+
+    $('p-comptes').innerHTML = '<h1>Comptes</h1><p class="cap">' + esc(caption()) + '</p>' +
+      '<div class="tiles">' +
+      tile('Nouveaux', n(now.inscriptions), versus('inscriptions')) +
+      tile('Actifs', n(d.actifs), pct(d.actifs, t) + ' ont ouvert l\'app') +
+      tile('Ont joué', n(now.joueurs), pct(now.joueurs, d.actifs) + ' des actifs') +
+      tile('Supprimés', state.c ? n(deleted && deleted.n) : '—', (early ? n(early.n) + ' le premier jour, ' : '') + dailyText()) +
+      tile('Nouvelles amitiés', n(now.amities), versus('amities') || 'demandes acceptées') +
+      tile('Nouvelles bandes', n(now.bandes), versus('bandes')) + '</div>' +
+      '<h2>Aujourd\'hui, tous les comptes</h2><div class="cols" style="margin-top:0">' +
+      panel('Du compte créé au joueur installé', plural(t, 'compte', 'comptes'),
+        row('Revenus après le premier jour', pct(c.revenus, c.anciens), c.revenus, num(c.anciens), { side: n(c.revenus) + ' sur ' + n(c.anciens) }) +
+        [['Ont gratté au moins un ticket', 'ont_joue'], ['Ont au moins un ami', 'avec_ami'], ['Sont dans une bande', 'en_bande'], ['Reçoivent les notifications', 'notifications']].map(function (x) {
+          return row(x[0], pct(c[x[1]], t), c[x[1]], t, { side: n(c[x[1]]) });
+        }).join('') +
+        '<p class="note">Les comptes créés depuis moins d\'un jour ne comptent pas encore dans « revenus ».</p>') +
+      panel('Jeu responsable', 'réglages activés',
+        [['Limite de mise par semaine', 'limite_de_mise'], ['Rappel de durée', 'rappel_de_duree'], ['En pause en ce moment', 'en_pause']].map(function (x) {
+          return row(x[0], n(c[x[1]]), c[x[1]], t, { side: pct(c[x[1]], t) });
+        }).join('')) + '</div>';
+  }
+
+  // ── Jeu ────────────────────────────────────────────────────────────
+  // Séquentiel, une seule teinte : de la carte d'app vide au vert plein.
+  const HEAT = ['rgba(60,194,120,.18)', 'rgba(60,194,120,.34)', 'rgba(60,194,120,.5)', 'rgba(60,194,120,.78)', '#3CC278'];
+  const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+  // Par tranches de trois heures : la semaine tient sur un téléphone, et le
+  // nombre s'écrit dans la case.
+  function heat(list) {
+    const cells = {};
+    let max = 0;
+    list.forEach(function (c) {
+      const key = c.dow + '-' + Math.floor(c.hour / 3);
+      cells[key] = num(cells[key]) + num(c.n);
+      max = Math.max(max, cells[key]);
+    });
+    if (!max) return empty('Aucun ticket sur la période.');
+    let html = '<span></span>';
+    for (let h = 0; h < 8; h++) html += '<span class="h">' + (h * 3) + NBSP + 'h</span>';
+    for (let d = 1; d <= 7; d++) {
+      html += '<span class="d">' + JOURS[d - 1] + '</span>';
+      for (let s = 0; s < 8; s++) {
+        const v = cells[d + '-' + s] || 0;
+        const step = v ? Math.min(HEAT.length - 1, Math.ceil((v / max) * HEAT.length) - 1) : -1;
+        html += '<span class="c' + (step >= 3 ? ' dark' : '') + '"' + (step >= 0 ? ' style="background:' + HEAT[step] + '"' : '') + '>' + (v || '') + '</span>';
+      }
+    }
+    return '<div class="heat">' + html + '</div>';
+  }
+  function renderJeu() {
+    const d = k(), now = d.periode.maintenant, big = d.plus_gros_gain, all = d.depuis_le_debut;
+    const tmax = maxOf(d.tickets, 'tickets'), bmax = maxOf(d.bars, 'sessions');
+    const med = function (v, unit) { return v == null ? '—' : nf1.format(num(v)) + (unit || ''); };
+
+    $('p-jeu').innerHTML = '<h1>Jeu</h1><p class="cap">' + esc(caption()) + '</p>' +
+      '<div class="tiles">' +
+      tile('Tickets grattés', n(now.tickets), versus('tickets', true)) +
+      tile('Misé', eurShort(now.mise), versus('mise', true, eurShort)) +
+      tile('Gagné', eurShort(now.gain), versus('gain', true, eurShort)) +
+      tile('Net des joueurs', signed(num(now.gain) - num(now.mise)), num(now.mise) ? pct(now.gain, now.mise) + ' de la mise revient' : 'gagné moins misé') +
+      tile('Tickets gagnants', pct(now.gagnants, now.tickets), n(now.gagnants) + ' sur ' + n(now.tickets)) +
+      tile('Plus gros gain', big ? eurShort(big.montant) : '—', big ? esc(big.ticket || 'Ticket inconnu') + ', ' + esc(shortFmt.format(new Date(big.le))) : 'aucun gain noté') + '</div>' +
+      '<div class="cols">' +
+      panel('Tickets les plus grattés', '', d.tickets.length ? d.tickets.map(function (t) {
+        return row(t.nom, n(t.tickets), t.tickets, tmax, { note: eurShort(t.mise) + ' misés · net ' + signed(num(t.gain) - num(t.mise)) });
+      }).join('') : empty('Aucun ticket sur la période.')) +
+      panel('Quand on gratte', 'tickets, heure de Paris', heat(d.heures)) + '</div>' +
+      '<h2>Sessions</h2><div class="tiles four">' +
+      tile('Ouvertes', n(now.sessions), versus('sessions', true)) +
+      tile('Sans ticket', n(now.sessions_vides), pct(now.sessions_vides, now.sessions) + ' des sessions') +
+      tile('Durée', med(now.session_minutes, NBSP + 'min'), 'médiane, terminées à la main') +
+      tile('Par session', med(now.session_tickets) + '<span style="font-size:.6em;font-weight:500"> tickets</span>', 'pour ' + med(now.session_joueurs) + ' joueurs, médianes') + '</div>' +
+      panel('Les bars où l\'on joue', 'sessions', d.bars.length ? d.bars.map(function (b) {
+        return row(b.nom, n(b.sessions), b.sessions, bmax, { note: plural(b.tickets, 'ticket', 'tickets') });
+      }).join('') : empty('Aucune session dans un bar sur la période.')) +
+      '<p class="note"><b>Depuis le début :</b> ' + plural(all.tickets, 'ticket', 'tickets') + ', ' + eurShort(all.mise) + ' misés, ' + eurShort(all.gain) + ' gagnés, ' + plural(all.sessions, 'session', 'sessions') +
+      '. Les parties d\'avant le 1er décembre 2026 ont été effacées, sauf les sessions de démonstration.</p>';
+  }
+
+  // ── Coûts ──────────────────────────────────────────────────────────
+  // Tarifs publics relevés le 24 décembre 2026, en dollars. Google : API
+  // Places « legacy », une gratuité par type d'appel et par mois, puis un
+  // prix pour 1 000. Une recherche ne choisit pas ses champs : elle facture
+  // aussi Contact Data et Atmosphere Data, dont la gratuité s'arrête à
+  // 1 000. C'est donc Contact Data, commun à tout, qui déborde en premier.
+  const RECHERCHES = ['google:nearby', 'google:nearby_page', 'google:text'];
   const GOOGLE = [
+    { label: 'Coordonnées et horaires', api: 'Contact Data, compté sur chaque appel', keys: RECHERCHES.concat('google:details'), free: 1000, price: 3 },
+    { label: 'Notes et avis', api: 'Atmosphere Data, compté sur chaque recherche', keys: RECHERCHES, free: 1000, price: 5 },
     { label: 'Recherches autour de soi', api: 'Nearby Search', keys: ['google:nearby', 'google:nearby_page'], free: 5000, price: 32 },
-    { label: 'Recherches par nom', api: 'Text Search', keys: ['google:text'], free: 5000, price: 32 },
     { label: 'Fiches de bar', api: 'Place Details', keys: ['google:details'], free: 5000, price: 17 },
-    { label: 'Itinéraires', api: 'Directions', keys: ['google:directions'], free: 10000, price: 5, note: 'versions 3.8 et avant' }
+    { label: 'Recherches par nom', api: 'Text Search', keys: ['google:text'], free: 5000, price: 32 }
   ];
-  function skuUse(obj, sku) { return sku.keys.reduce(function (s, k) { return s + cnt(obj, k); }, 0); }
-  function skuCost(used, sku) { return (Math.max(0, used - sku.free) * sku.price) / 1000; }
+  // Anthropic : prix par million de jetons, selon le modèle de chaque usage
+  // (reply-to-suggestion, scripts/suggestions/trier.mjs, translate-event).
+  const OPUS = { entree: 4, cache_ecrit: 5, cache_lu: 0.2, sortie: 20 };
+  const HAIKU = { entree: 0.1, cache_ecrit: 0.125, cache_lu: 0.01, sortie: 0.5 };
+  const CLAUDE = [
+    { key: 'tri', label: 'Tri des suggestions', model: 'Opus 5.5, chaque nuit s\'il y a du nouveau', price: OPUS },
+    { key: 'reponse', label: 'Réponse automatique aux suggestions', model: 'Haiku 5.5', price: HAIKU },
+    { key: 'traduction', label: 'Traduction des événements', model: 'Haiku 5.5', price: HAIKU }
+  ];
+  function googleUse(s) { return s.keys.reduce(function (t, key) { return t + cnt(state.c.mois, key); }, 0); }
+  function claudeUse(u) {
+    const out = { calls: cnt(state.c.mois, 'anthropic:' + u.key), tokens: 0, cost: 0 };
+    Object.keys(u.price).forEach(function (g) {
+      const v = cnt(state.c.mois, 'anthropic:' + u.key + '_' + g);
+      out.tokens += v;
+      out.cost += (v * u.price[g]) / 1e6;
+    });
+    return out;
+  }
+  function googleCost(times) {
+    return GOOGLE.reduce(function (t, s) { return t + (Math.max(0, Math.round(googleUse(s) * times) - s.free) * s.price) / 1000; }, 0);
+  }
+  // Le rythme du mois, prolongé jusqu'à sa fin. Un compteur né en cours de
+  // mois n'est prolongé que depuis son premier jour.
+  function paceOf(family) {
+    const today = k().serie[k().serie.length - 1].jour, start = since(family);
+    const y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7)), date = Number(today.slice(8, 10));
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const first = start && start.slice(0, 7) === today.slice(0, 7) ? Number(start.slice(8, 10)) : 1;
+    return (last - first + 1) / Math.max(1, date - first + 1);
+  }
+  function monthCost() {
+    if (!state.c) return null;
+    const google = googleCost(1), claude = CLAUDE.reduce(function (t, u) { return t + claudeUse(u).cost; }, 0);
+    return { google: google, claude: claude, total: google + claude, projected: googleCost(paceOf('google')) + claude * paceOf('anthropic') };
+  }
+
+  // Un total sans Anthropic ne doit pas passer pour un total complet.
+  function covered() { return since('anthropic') ? 'Google et Anthropic' : 'Google seul pour l\'instant'; }
 
   // Offre gratuite de Supabase (novembre 2026).
   const SUPA_DB_MB = 500, SUPA_STORAGE_MB = 1024, SUPA_MAU = 50000;
-  const BUCKETS = { avatars: 'photos de profil', 'play-proofs': 'preuves de gain', 'group-images': 'images de bande' };
+
+  function renderCouts() {
+    const month = monthFmt.format(new Date(k().generated_at));
+    $('month').textContent = month.charAt(0).toUpperCase() + month.slice(1);
+    if (!state.c) {
+      $('p-couts').innerHTML = '<h1>Coûts</h1>' + empty('Les compteurs ne répondent pas. Actualise dans un instant.');
+      return;
+    }
+    const cost = monthCost(), inf = state.c.infra || {}, mois = state.c.mois || {};
+    const photos = sumOf(inf.storage || [], 'bytes');
+    const cache = cnt(mois, 'google:details_cache'), asked = cnt(mois, 'google:details');
+    const first = GOOGLE[0], used = googleUse(first);
+    const claudeStart = since('anthropic');
+
+    $('p-couts').innerHTML = '<h1>Coûts</h1><p class="cap">Le mois en cours : c\'est lui que Google et Anthropic facturent.</p>' +
+      '<div class="tiles four">' +
+      tile('Dépensé', usd(cost.total), covered()) +
+      tile('Projection fin de mois', usd(cost.projected), 'au même rythme') +
+      tile('Google', usd(cost.google), cost.google ? 'au-delà du gratuit' : 'tout tient dans le gratuit') +
+      tile('Anthropic', claudeStart ? usd(cost.claude) : '—', claudeStart ? 'dès le premier appel' : 'pas encore compté') + '</div>' +
+      '<div class="cols">' +
+      panel('Google', 'part du gratuit utilisée', GOOGLE.map(function (s) {
+        const u = googleUse(s);
+        return row(s.label, pct(u, s.free), u, s.free, { side: n(u) + ' sur ' + n(s.free), note: esc(s.api) + ', puis ' + nf.format(s.price) + NBSP + '$ les 1' + NBSP + '000' });
+      }).join('') +
+        '<p class="note">' + (used < first.free ? 'Il reste ' + n(first.free - used) + ' appels avant de payer. ' : '') +
+        'Le cache des horaires a évité ' + plural(cache, 'appel', 'appels') + (cache + asked ? ', ' + pct(cache, cache + asked) + ' des fiches ouvertes' : '') + '. La carte elle-même est gratuite.</p>') +
+      panel('Anthropic', claudeStart ? 'depuis le ' + esc(shortFmt.format(day(claudeStart))) : '',
+        CLAUDE.map(function (u) {
+          const x = claudeUse(u);
+          return row(u.label, usd(x.cost), null, null, { note: esc(u.model) + ' · ' + plural(x.calls, 'appel', 'appels') + ', ' + n(x.tokens) + ' jetons' });
+        }).join('') +
+        '<p class="note">L\'écriture des correctifs par Claude Code passe par l\'abonnement : rien à payer en plus, donc rien ici.</p>') +
+      panel('Supabase', 'part du gratuit utilisée',
+        row('Base de données', pct(num(inf.db_bytes) / 1048576, SUPA_DB_MB), num(inf.db_bytes) / 1048576, SUPA_DB_MB, { side: mo(inf.db_bytes) + ' sur ' + SUPA_DB_MB }) +
+        row('Photos', pct(photos / 1048576, SUPA_STORAGE_MB), photos / 1048576, SUPA_STORAGE_MB, { side: mo(photos) + ' sur ' + n(SUPA_STORAGE_MB) }) +
+        row('Comptes actifs du mois', pct(inf.mau, SUPA_MAU), inf.mau, SUPA_MAU, { side: n(inf.mau) + ' sur ' + n(SUPA_MAU) })) +
+      panel('Les factures exactes', '', '<ul class="links">' + [
+        ['https://platform.claude.com/usage', 'Anthropic', 'crédit restant'],
+        ['https://console.cloud.google.com/billing', 'Google Cloud', 'facture'],
+        ['https://supabase.com/dashboard/project/ybnacpzicldzsmmypupj', 'Supabase', 'trafic sortant'],
+        ['https://play.google.com/console', 'Google Play', 'installations'],
+        ['https://appstoreconnect.apple.com', 'App Store', 'installations']
+      ].map(function (l) { return '<li><a href="' + l[0] + '" target="_blank" rel="noopener noreferrer">' + l[1] + '<span>' + l[2] + '</span></a></li>'; }).join('') + '</ul>' +
+        '<p class="note">Ici, ce sont des estimations : les appels comptés par Dooka, aux tarifs publics de décembre 2026.</p>') + '</div>';
+  }
+
+  // ── App et site ────────────────────────────────────────────────────
   // Mêmes chemins que compter_visite (migration 0146 de l'app).
   const PAGES = {
     '/': 'Accueil', '/jeu-responsable': 'Jeu responsable', '/confidentialite': 'Confidentialité',
@@ -794,514 +740,123 @@
     autre: 'Autres pages'
   };
   const SOURCES = { direct: 'Accès direct', moteur: 'Moteur de recherche', reseaux: 'Réseau social', store: 'Magasin d\'applications', autre: 'Autre site' };
-
-  // Jours de Paris de la période ; avec le filtre 24 h, le seul jour
-  // d'aujourd'hui (les compteurs de 0137 n'ont pas d'heure).
-  function periodDays() { return (state.k.daily || []).slice(-state.period); }
-  function hourly() { return state.period === 1; }
-  // Les lignes des courbes : les heures d'admin_dernieres_24h (0149 de
-  // l'app) pour le filtre 24 h, les jours sinon.
-  function periodRows() { return hourly() ? state.h.hourly : periodDays(); }
-  function rowDate(r) { return hourly() ? new Date(r.hour) : day(r.day); }
-  function periodCumul(rows) {
-    const total = num(state.k.users.total);
-    return hourly() ? cumulative(rows, total) : cumulative(state.k.daily || [], total).slice(-rows.length);
-  }
-  function perText() { return 'sur ' + (hourly() ? '24' + NBSP + 'h' : state.period + NBSP + 'j'); }
-
-  function renderActivity() {
-    const days = periodRows();
-    if (!days.length) return;
-    const cumul = periodCumul(days);
-    $('act-range').textContent = hourly()
-      ? 'Depuis ' + whenFmt.format(rowDate(days[0])) + ', heure par heure'
-      : 'Du ' + longFmt.format(day(days[0].day)) + ' au ' + longFmt.format(day(days[days.length - 1].day));
-
-    // Un indicateur compté par jour seulement est absent du filtre 24 h :
-    // la courbe montre alors les tickets, sans oublier le choix fait.
-    const metrics = METRICS.filter(function (x) { return !(hourly() && x.daily); });
-    const m = metrics.filter(function (x) { return x.key === state.metric; })[0] || metrics[0];
-    const playedDays = days.filter(function (d) { return num(d.plays) > 0; }).length;
-    $('metrics').innerHTML = metrics.map(function (x) {
-      let t;
-      if (x.key === 'cumul') t = n(cumul[cumul.length - 1]);
-      else if (x.key === 'players') t = hourly() ? n(state.h.players) : nf1.format(playedDays ? sumOf(days, 'players') / playedDays : 0) + ' / jour joué';
-      else if (x.unit === 'eur') t = eurShort(sumOf(days, x.key));
-      else t = n(sumOf(days, x.key));
-      return '<button type="button" class="metric" data-m="' + x.key + '" aria-pressed="' + (x.key === m.key) + '">' +
-        esc(x.label) + '<b>' + esc(t) + '</b></button>';
-    }).join('');
-
-    const series = days.map(function (d, i) {
-      return { d: rowDate(d), v: m.key === 'cumul' ? cumul[i] : num(d[m.key]) };
-    });
-    const host = $('chart');
-    host.setAttribute('aria-label', m.label + (hourly() ? ' par heure sur les dernières 24 heures' : ' par jour sur les ' + state.period + ' derniers jours') + '. Le détail est dans le tableau sous le graphique.');
-    drawChart(host, series, { unit: m.unit, kind: m.kind, suffix: m.suffix, hours: hourly() });
-    $('chart-note').textContent = hourly()
-      ? 'Heure par heure, heure de Paris ; la dernière barre est l\'heure en cours. Joueurs : comptes distincts sur les 24 h. Écrans, Google et site ne se comptent que par jour : filtre 7 jours.'
-      : (NOTES[m.key] || '') + (m.since ? ' ' + sinceText(m.since) : '');
-
-    // La vue en tableau : le graphique ne doit pas être la seule façon
-    // de lire le chiffre d'un jour (ou d'une heure).
-    const cols = [
-      ['Tickets', 'plays', n], ['Misé', 'staked', eur], ['Gagné', 'won', eur], ['Joueurs', 'players', n],
-      ['Sessions', 'sessions', n], ['Inscriptions', 'signups', n]
-    ].concat(hourly() ? [] : [['Écrans', 'screens', n], ['Google', 'google', n], ['Site', 'visits', n]]);
-    const rowFmt = hourly() ? whenFmt : dayFmt;
-    $('raw-title').textContent = hourly() ? 'Voir les chiffres heure par heure' : 'Voir les chiffres jour par jour';
-    $('raw').innerHTML = '<table class="t"><thead><tr><th>' + (hourly() ? 'Heure' : 'Jour') + '</th>' +
-      cols.map(function (c) { return '<th class="n">' + c[0] + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      days.slice().reverse().map(function (d) {
-        return '<tr><td>' + esc(rowFmt.format(rowDate(d))) + '</td>' +
-          cols.map(function (c) { return '<td class="n">' + c[2](d[c[1]]) + '</td>'; }).join('') + '</tr>';
-      }).join('') + '</tbody></table>';
-  }
-
-  function renderHero() {
-    const k = state.k, u = k.users, p = k.plays, s = k.sessions;
-    const days = periodRows();
-    const cumul = periodCumul(days);
-    const col = function (key) { return days.map(function (d) { return num(d[key]); }); };
-    const per = perText();
-
-    $('hero').innerHTML = [
-      { k: 'Comptes', v: n(u.total), s: '<b>+' + n(sumOf(days, 'signups')) + '</b> ' + per, sp: cumul },
-      { k: 'Actifs sur 7 jours', v: n(u.active_7d), s: '<b>' + pct(u.active_7d, u.total) + '</b> des comptes · ' + n(u.seen_1d) + ' en 24 h', sp: col('players') },
-      { k: 'Tickets grattés', v: n(p.total), s: '<b>+' + n(sumOf(days, 'plays')) + '</b> ' + per, sp: col('plays') },
-      { k: 'Sessions', v: n(s.total), s: '<b>+' + n(sumOf(days, 'sessions')) + '</b> ' + per + ' · ' + n(s.open) + ' en cours', sp: col('sessions') }
-    ].map(function (t) {
-      return '<div class="tile"><div class="k">' + esc(t.k) + '</div><div class="v">' + t.v + '</div>' +
-        '<div class="s">' + t.s + '</div><div class="spark">' + spark(t.sp) + '</div></div>';
-    }).join('');
-  }
-
-  function renderUsers() {
-    const u = state.k.users;
-    const t = num(u.total);
-    $('users-tiles').innerHTML =
-      tile('Vus en 24 h', n(u.seen_1d), pct(u.seen_1d, t) + ' des comptes') +
-      tile('Actifs sur 30 jours', n(u.active_30d), pct(u.active_30d, t) + ' des comptes') +
-      tile('Nouveaux sur 30 jours', n(u.new_30d), n(u.new_7d) + ' sur 7 jours') +
-      tile('Ont joué sur 30 jours', n(u.played_30d), 'ont noté au moins un ticket') +
-      tile('Jamais revus', n(u.never_back), pct(u.never_back, t) + ' des comptes') +
-      deletedTile() +
-      tile('Administrateurs', n(u.admins));
-
-    $('funnel').innerHTML =
-      meter('Comptes créés', t, t) +
-      meter('Revenus après le premier jour', t - num(u.never_back), t) +
-      meter('Ont gratté au moins un ticket', u.played, t) +
-      meter('Ont au moins un ami', u.with_friend, t) +
-      meter('Sont dans une bande', u.in_group, t) +
-      meter('Reçoivent les notifications', u.with_push, t);
-  }
-
-  // Comptés par un déclencheur à la disparition du profil (0137), avec
-  // l'ancienneté du compte en quatre tranches.
-  function deletedTile() {
-    if (!state.c) return tile('Comptes supprimés', '—', 'compteur indisponible');
-    const tot = state.c.total || {};
-    const all = cnt(tot, 'compte_supprime');
-    const d30 = sumOf((state.k.daily || []).slice(-30), 'deleted');
-    const start = since('compte_supprime');
-    return tile('Comptes supprimés', n(all), all
-      ? n(d30) + ' sur 30 j · ' + n(cnt(tot, 'compte_supprime:moins_1j')) + ' le premier jour'
-      : (start ? 'aucun depuis le ' + esc(shortFmt.format(day(start))) : 'compteur pas encore en place'));
-  }
-
-  function renderPlay() {
-    const p = state.k.plays;
-    const big = p.biggest;
-    $('play-tiles').innerHTML =
-      tile('Tickets grattés', n(p.total), n(p.last_30d) + ' sur 30 j · ' + n(p.last_7d) + ' sur 7 j') +
-      tile('Misé', eur(p.staked), eur(p.staked_30d) + ' sur 30 j') +
-      tile('Gagné', eur(p.won), eur(p.won_30d) + ' sur 30 j') +
-      tile('Net de la communauté', signed(num(p.won) - num(p.staked)), 'gagné moins misé, depuis le début') +
-      tile('Taux de retour', pct(p.won, p.staked), 'gagné pour 100' + NBSP + '€ misés') +
-      tile('Tickets gagnants', pct(p.winners, p.total), n(p.winners) + ' sur ' + n(p.total)) +
-      tile('Plus gros gain', big ? eur(big.amount) : '—', big ? esc(big.ticket || 'Ticket inconnu') + ' · ' + esc(shortFmt.format(day(big.day))) : 'aucun gain noté') +
-      tile('Mise moyenne', num(p.total) ? eur(num(p.staked) / num(p.total)) : '—', 'par ticket') +
-      tile('Joués par des invités', pct(p.by_guests, p.total), n(p.by_guests) + ' tickets sans compte') +
-      tile('Au classement public', pct(p.public, p.total), n(p.public) + ' tickets') +
-      tile('Avec photo de preuve', n(p.photo), pct(p.photo, p.total) + ' des tickets') +
-      tile('Tirages Amigo', n(p.amigo));
-
-    const list = state.k.tickets || [];
-    const max = maxOf(list, 'plays');
-    $('tickets').innerHTML = list.length ? '<table class="t"><thead><tr><th>Ticket</th><th class="n">Prix</th><th class="n">Grattés</th><th></th><th class="n">Misé</th><th class="n">Gagné</th><th class="n">Net</th><th class="n">Gagnants</th></tr></thead><tbody>' +
-      list.map(function (t) {
-        return '<tr><td>' + esc(t.name) + '</td><td class="n">' + eur(t.price) + '</td><td class="n">' + n(t.plays) + '</td>' +
-          '<td class="mtr">' + gauge(t.plays, max) + '</td>' +
-          '<td class="n">' + eur(t.staked) + '</td><td class="n">' + eur(t.won) + '</td><td class="n">' + signed(num(t.won) - num(t.staked)) + '</td>' +
-          '<td class="n">' + pct(t.winners, t.plays) + '</td></tr>';
-      }).join('') + '</tbody></table>' : '<p class="note">Aucun ticket noté.</p>';
-
-    renderHeat();
-  }
-
-  // Séquentiel, une seule teinte : de la carte d'app vide au vert plein.
-  const HEAT = ['rgba(60,194,120,.18)', 'rgba(60,194,120,.36)', 'rgba(60,194,120,.56)', 'rgba(60,194,120,.78)', '#3CC278'];
-  const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-  const JOURS_LONGS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
-  function renderHeat() {
-    const cells = {};
-    let max = 0;
-    (state.k.heatmap || []).forEach(function (c) {
-      cells[c.dow + '-' + c.hour] = num(c.n);
-      max = Math.max(max, num(c.n));
-    });
-    let html = '<span></span>';
-    for (let h = 0; h < 24; h++) html += '<span class="h">' + (h % 3 === 0 ? h : '') + '</span>';
-    for (let d = 1; d <= 7; d++) {
-      html += '<span class="d">' + JOURS[d - 1] + '</span>';
-      for (let hh = 0; hh < 24; hh++) {
-        let v = cells[d + '-' + hh] || 0;
-        let step = v ? Math.min(HEAT.length - 1, Math.ceil((v / max) * HEAT.length) - 1) : -1;
-        html += '<span class="c" data-l="' + JOURS_LONGS[d - 1] + ', ' + hh + ' h" data-v="' + v + '"' +
-          (step >= 0 ? ' style="background:' + HEAT[step] + '"' : '') + '></span>';
-      }
-    }
-    const heat = $('heat');
-    heat.innerHTML = html;
-    heat.onpointermove = function (e) {
-      const c = e.target.closest && e.target.closest('.c');
-      if (!c) { hideTip(); return; }
-      const v = Number(c.getAttribute('data-v'));
-      showTip(esc(c.getAttribute('data-l')) + ' · <b>' + plural(v, 'ticket', 'tickets') + '</b>', e.clientX, e.clientY);
-    };
-    heat.onpointerleave = hideTip;
-    $('heat-key').innerHTML = 'Moins ' + HEAT.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + ' Plus <span style="margin-left:8px">· case sombre : aucun ticket · ' + plural(max, 'ticket', 'tickets') + ' au plus fort</span>';
-  }
-
-  function renderSessions() {
-    const s = state.k.sessions;
-    const empty = num(s.total) - num(s.with_play);
-    $('sess-tiles').innerHTML =
-      tile('Sessions', n(s.total), n(s.last_30d) + ' sur 30 j · ' + n(s.last_7d) + ' sur 7 j') +
-      tile('En cours', n(s.open), n(s.closed) + ' terminées · ' + n(s.archived) + ' archivées') +
-      tile('Durée médiane', s.median_minutes == null ? '—' : n(s.median_minutes) + NBSP + 'min', 'sessions terminées à la main') +
-      tile('Joueurs par session', s.median_players == null ? '—' : nf1.format(s.median_players), 'médiane · record ' + n(s.max_players)) +
-      tile('Tickets par session', s.median_tickets == null ? '—' : nf1.format(s.median_tickets), 'médiane · record ' + n(s.max_tickets)) +
-      tile('Mise par session', s.median_staked == null ? '—' : eur(s.median_staked), 'médiane') +
-      tile('Terminées automatiquement', pct(s.auto_closed, s.total), n(s.auto_closed) + ' oubliées ouvertes') +
-      tile('Sans aucun ticket', n(empty), pct(empty, s.total) + ' des sessions') +
-      tile('Lieux différents', n(s.places), 'où une session a été ouverte') +
-      tile('Places à table', n(num(s.guests) + num(s.accounts)), n(s.accounts) + ' comptes · ' + n(s.guests) + ' invités');
-
-    const bars = state.k.bars || [];
-    const max = maxOf(bars, 'sessions');
-    $('bars').innerHTML = bars.length ? '<table class="t"><thead><tr><th>Bar</th><th class="n">Sessions</th><th></th><th class="n">Tickets</th></tr></thead><tbody>' +
-      bars.map(function (b) {
-        return '<tr><td>' + esc(b.name) + '</td><td class="n">' + n(b.sessions) + '</td>' +
-          '<td class="mtr">' + gauge(b.sessions, max) + '</td><td class="n">' + n(b.tickets) + '</td></tr>';
-      }).join('') + '</tbody></table>' : '<p class="note">Aucune session.</p>';
-  }
-
-  function renderSocial() {
-    const so = state.k.social, u = state.k.users;
-    $('social-tiles').innerHTML =
-      tile('Amitiés', n(so.friendships), plural(so.pending, 'demande en attente', 'demandes en attente')) +
-      tile('Amis par compte', num(u.total) ? nf1.format((2 * num(so.friendships)) / num(u.total)) : '—', 'en moyenne') +
-      tile('Bandes', n(so.groups), num(so.groups) ? nf1.format(num(so.members) / num(so.groups)) + ' membres en moyenne' : '') +
-      tile('Membres de bande', n(so.members), n(u.in_group) + ' comptes différents') +
-      tile('Invitations en bande', n(so.group_invitations), 'en attente de réponse') +
-      tile('Gros gains notifiés', n(so.win_notifications), plural(so.win_recipients, 'destinataire', 'destinataires')) +
-      tile('Événements', n(so.events)) +
-      tile('Réactions', n(so.reactions), 'sur les gains') +
-      tile('Bars en favoris', n(so.favorites)) +
-      tile('Blocages', n(so.blocks));
-  }
-
-  const QUOTAS = {
-    google_maps: 'Appels Google Maps', search_people: 'Recherches de personnes',
-    invite_group: 'Invitations en bande', demande_ami: 'Demandes d\'ami', request_friend: 'Demandes d\'ami (ancien nom)'
-  };
-  function renderPlaces() {
-    const pl = state.k.places;
-    const c = num(pl.cached);
-    $('places-tiles').innerHTML =
-      tile('Lieux en cache', n(c), n(pl.with_hours) + ' avec horaires') +
-      tile('Confirmés PMU', pct(pl.confirmed, c), n(pl.confirmed) + ' sur ' + n(c)) +
-      tile('Modération', n(num(pl.moderated_ok) + num(pl.moderated_ko)), n(pl.moderated_ok) + ' validés · ' + n(pl.moderated_ko) + ' refusés') +
-      tile('Zones explorées', n(pl.zones), n(pl.zones_30d) + ' sur 30 j · ' + n(pl.zones_empty) + ' vides') +
-      tile('Bars ajoutés à la main', n(pl.community));
-    $('places-total').textContent = plural(c, 'lieu', 'lieux');
-    $('places-meters').innerHTML =
-      meter('Confirmés PMU', pl.confirmed, c) +
-      meter('À vérifier', pl.uncertain, c, { dim: true }) +
-      meter('Bars', pl.bars, c) +
-      meter('Points de vente', pl.shops, c, { dim: true }) +
-      meter('Avec horaires', pl.with_hours, c, { dim: true });
-
-    const q = state.k.quotas || [];
-    const qmax = maxOf(q, 'n');
-    $('quotas').innerHTML = q.length ? q.map(function (x) {
-      return meter(QUOTAS[x.kind] || x.kind, x.n, qmax, { share: false });
-    }).join('') : '<p class="note">Aucun appel ces dernières 24 heures.</p>';
-  }
-
-  function renderCosts() {
-    const c = state.c;
-    if (!c) {
-      $('costs-tiles').innerHTML = '<p class="note">Compteurs indisponibles : la migration 0137 n\'est pas encore appliquée.</p>';
-      $('google-meters').innerHTML = '';
-      $('supa-meters').innerHTML = '';
-      return;
-    }
-    const mois = c.mois || {};
-    // Projection : le rythme du mois en cours, prolongé jusqu'à sa fin.
-    const now = new Date();
-    const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    const start = since('google');
-    const startDay = start && start.slice(0, 7) === now.toISOString().slice(0, 7) ? Number(start.slice(8, 10)) : 1;
-    const elapsed = Math.max(1, now.getDate() - startDay + 1);
-    const remaining = dim - now.getDate();
-    let cost = 0, proj = 0, calls = 0;
-    GOOGLE.forEach(function (s) {
-      const u = skuUse(mois, s);
-      calls += u;
-      cost += skuCost(u, s);
-      proj += skuCost(u + Math.round((u / elapsed) * remaining), s);
-    });
-    const cache = cnt(mois, 'google:details_cache'), det = cnt(mois, 'google:details');
-
-    $('costs-lede').textContent = 'Google facture chaque type d\'appel au-delà d\'une gratuité mensuelle. Supabase plafonne son offre gratuite. ' +
-      (start ? 'Appels Google comptés depuis le ' + longFmt.format(day(start)) + '.' : 'Le compteur des appels Google n\'est pas encore en place.');
-    $('costs-tiles').innerHTML =
-      tile('Google ce mois-ci', usd(cost), cost ? 'au-delà de la gratuité, tarif public' : 'tout tient dans la gratuité') +
-      tile('Projection fin de mois', usd(proj), 'au rythme de ' + plural(elapsed, 'jour compté', 'jours comptés')) +
-      tile('Appels Google ce mois-ci', n(calls), start ? 'depuis le ' + esc(shortFmt.format(day(start))) : 'compteur pas encore en place') +
-      tile('Cache des horaires', (cache + det) ? pct(cache, cache + det) : '—', plural(cache, 'fiche ouverte', 'fiches ouvertes') + ' sans appeler Google');
-
-    $('google-meters').innerHTML = GOOGLE.map(function (s) {
-      const u = skuUse(mois, s);
-      return meter(s.label, u, s.free, {
-        tall: true,
-        note: s.api + ' · ' + n(s.free) + ' gratuits, puis ' + nf.format(s.price) + NBSP + '$ les 1' + NBSP + '000' + (s.note ? ' · ' + s.note : '')
-      });
-    }).join('');
-
-    const inf = c.infra || {};
-    const st = inf.storage || [];
-    const stBytes = sumOf(st, 'bytes');
-    $('supa-meters').innerHTML =
-      meter('Base de données', num(inf.db_bytes) / 1048576, SUPA_DB_MB, { tall: true, text: mo(inf.db_bytes), note: 'sur ' + n(SUPA_DB_MB) + NBSP + 'Mo' }) +
-      meter('Photos', stBytes / 1048576, SUPA_STORAGE_MB, {
-        tall: true, text: mo(stBytes),
-        note: 'sur 1' + NBSP + 'Go · ' + (st.length ? st.map(function (b) { return (BUCKETS[b.bucket] || b.bucket) + ' ' + mo(b.bytes); }).join(' · ') : 'aucun fichier')
-      }) +
-      meter('Comptes actifs du mois', inf.mau, SUPA_MAU, { tall: true, note: 'sur ' + n(SUPA_MAU) + ' · ' + plural(inf.auth_users, 'compte', 'comptes') + ' au total' });
-  }
-
-  function renderSite() {
-    const c = state.c;
-    if (!c) {
-      $('site-tiles').innerHTML = '<p class="note">Compteurs indisponibles : la migration 0137 n\'est pas encore appliquée.</p>';
-      $('site-pages').innerHTML = '';
-      $('site-sources').innerHTML = '';
-      $('site-pages-total').textContent = '';
-      return;
-    }
-    // Compteurs par jour : avec le filtre 24 h, c'est aujourd'hui.
-    const per = hourly() ? 'aujourd\'hui' : perText();
-    const views = periodCount(function (k) { return k.indexOf('site:') === 0; });
-    const entries = periodCount(function (k) { return k.indexOf('site_entree:') === 0; });
-    const today = (state.k.daily || []).slice(-1)[0] || {};
-    $('site-lede').textContent = 'Pages vues, comptées sans cookie. Un navigateur qui demande à ne pas être suivi n\'est pas compté. ' + sinceText('site');
-
-    const from = (periodDays()[0] || {}).day || '';
-    const pages = {}, sources = {};
-    (c.jours || []).forEach(function (r) {
-      if (r.day < from) return;
-      if (r.cle.indexOf('site:') === 0) pages[r.cle] = num(pages[r.cle]) + num(r.n);
-      else if (r.cle.indexOf('site_entree:') === 0) sources[r.cle] = num(sources[r.cle]) + num(r.n);
-    });
-    const pageList = prefixed(pages, 'site:');
-    const sourceList = prefixed(sources, 'site_entree:');
-    const top = pageList[0];
-
-    $('site-tiles').innerHTML =
-      tile('Pages vues', n(views), per) +
-      tile('Visites', n(entries), 'arrivées de l\'extérieur, ' + per) +
-      tile('Aujourd\'hui', n(today.visits), 'pages vues') +
-      tile('Page la plus vue', top ? esc(PAGES[top.key] || top.key) : '—', top ? plural(top.n, 'vue', 'vues') + ' · ' + pct(top.n, views) : 'rien de compté');
-    $('site-pages-total').textContent = plural(views, 'page vue', 'pages vues') + ' ' + per;
-    const pmax = Math.max(1, (pageList[0] || {}).n || 0), smax = Math.max(1, (sourceList[0] || {}).n || 0);
-    $('site-pages').innerHTML = pageList.length ? pageList.map(function (p) {
-      return meter(PAGES[p.key] || p.key, p.n, pmax, { of: views, tall: true });
-    }).join('') : '<p class="note">Aucune page vue sur la période.</p>';
-    $('site-sources').innerHTML = sourceList.length ? sourceList.map(function (s) {
-      return meter(SOURCES[s.key] || s.key, s.n, smax, { of: entries, tall: true });
-    }).join('') : '<p class="note">Aucune arrivée sur la période.</p>';
-  }
-
   const ECRANS = {
     carte: 'Carte', sessions: 'Sessions', groupes: 'Bandes', tickets: 'Tickets', profil: 'Profil',
     bilan_du_mois: 'Bilan du mois', collection: 'Collection', fiche_bar: 'Fiche d\'un bar',
     fiche_ticket: 'Fiche d\'un ticket', fiche_session: 'Fiche d\'une session',
     suggestions: 'Suggestions', nouveautes: 'Quoi de neuf ?'
   };
-  function renderScreens() {
-    const list = state.k.screens || [];
-    const total = sumOf(list, 'd30');
-    const max = maxOf(list, 'd30');
-    $('screens-total').textContent = plural(total, 'ouverture', 'ouvertures');
-    $('screens').innerHTML = list.length ? list.map(function (s) {
-      return meter(ECRANS[s.name] || s.name, s.d30, max, { of: total, note: n(s.total) + ' au total' });
-    }).join('') : '<p class="note">Aucune ouverture comptée.</p>';
+  function shares(list, names, max, none) {
+    const total = sumOf(list, 'n'), top = maxOf(list, 'n');
+    return list.length ? list.slice(0, max).map(function (x) {
+      return row(names[x.key] || x.key, n(x.n), x.n, top, { side: pct(x.n, total) });
+    }).join('') : empty(none);
   }
-
   // Trie du plus récent au plus ancien.
   function cmpVersion(a, b) {
     const A = a.split('.').map(Number), B = b.split('.').map(Number);
     for (let i = 0; i < 3; i++) { if ((A[i] || 0) !== (B[i] || 0)) return (B[i] || 0) - (A[i] || 0); }
     return 0;
   }
-  function renderVersions() {
-    const versions = (state.k.versions || []).map(function (v) { return { version: String(v.version), count: num(v.count) }; });
-    const total = sumOf(versions, 'count');
-    const isNum = function (v) { return /^\d/.test(v); };
-    // La référence est la version la plus récente installée par au moins
-    // deux comptes. Pas la dernière APK de GitHub : la diffusion passe par
-    // Google Play depuis la 3.8.0, et la release GitHub ne bouge plus. Pas
-    // non plus le plus grand numéro remonté : un build de dev, installé
-    // par une seule personne, rendrait tout le monde « en retard ».
-    const known = versions.filter(function (v) { return isNum(v.version); }).sort(function (a, b) { return cmpVersion(a.version, b.version); });
-    const shared = known.filter(function (v) { return v.count >= 2; })[0] || known[0];
-    const latest = shared ? shared.version : '';
-    // Un compte sur plus récent que la référence (testeurs, build de dev)
-    // est à jour lui aussi.
-    const fresh = function (v) { return isNum(v) && latest && cmpVersion(v, latest) <= 0; };
-    const upToDate = versions.filter(function (v) { return fresh(v.version); }).reduce(function (s, v) { return s + v.count; }, 0);
-
-    versions.sort(function (a, b) {
-      if (!isNum(a.version)) return 1;
-      if (!isNum(b.version)) return -1;
-      return cmpVersion(a.version, b.version);
-    });
-    let stale = 0;
-    const colored = versions.map(function (v) {
-      let c;
-      if (!isNum(v.version)) c = '#38403B';
-      else if (fresh(v.version)) c = '#3CC278';
-      // Les versions en retard s'éteignent à mesure qu'elles vieillissent.
-      else c = 'rgba(166,174,168,' + Math.max(0.22, 0.85 - stale++ * 0.1).toFixed(2) + ')';
-      return { version: v.version, count: v.count, color: c };
-    });
-
-    $('adopt-figure').innerHTML = total ?
-      '<div class="big">' + pct(upToDate, total) + '</div><div class="cap">des comptes sur ' +
-      (latest ? '<span class="tag">v' + esc(latest) + '</span> ou plus récent' : 'la dernière version') +
-      ', soit ' + plural(upToDate, 'compte', 'comptes') + ' sur ' + n(total) + '.</div>' +
-      '<p class="note">Référence : la version la plus récente installée par au moins deux comptes.</p>' :
-      '<div class="cap">Aucune version remontée.</div>';
-    $('segbar').innerHTML = colored.map(function (v) {
-      return '<i style="width:' + ((100 * v.count) / total).toFixed(2) + '%;background:' + v.color + '" title="' + esc(v.version) + ' — ' + v.count + '"></i>';
-    }).join('');
-    $('vlist').innerHTML = colored.map(function (v) {
-      return '<div class="vrow"><span class="dot" style="background:' + v.color + '"></span><span class="tag">' +
-        (isNum(v.version) ? 'v' + esc(v.version) : esc(v.version)) + '</span><span class="c">' + n(v.count) + ' · ' + pct(v.count, total) + '</span></div>';
-    }).join('');
+  function versions(list) {
+    const all = list.map(function (v) { return { version: String(v.version), count: num(v.count) }; });
+    const total = sumOf(all, 'count');
+    const known = all.filter(function (v) { return /^\d/.test(v.version); }).sort(function (a, b) { return cmpVersion(a.version, b.version); });
+    // La référence est la plus récente installée par au moins deux comptes :
+    // le build de dev d'un seul compte mettrait tout le monde « en retard ».
+    const ref = known.filter(function (v) { return v.count >= 2; })[0] || known[0];
+    if (!ref) return empty('Aucune version remontée.');
+    const fresh = sumOf(known.filter(function (v) { return cmpVersion(v.version, ref.version) <= 0; }), 'count');
+    const top = known.slice(0, 5), rest = total - sumOf(top, 'count'), max = Math.max(maxOf(top, 'count'), rest);
+    return '<div class="big">' + pct(fresh, total) + '</div><p class="cap" style="margin-bottom:8px">des comptes sont en <span class="tag">' + esc(ref.version) + '</span> ou plus récent, la dernière version installée par au moins deux comptes.</p>' +
+      top.map(function (v) { return row(v.version, n(v.count), v.count, max, { side: pct(v.count, total) }); }).join('') +
+      (rest ? row('Plus anciennes ou inconnues', n(rest), rest, max, { side: pct(rest, total) }) : '');
+  }
+  function renderApp() {
+    const d = k();
+    const pages = counted('site:'), entries = counted('site_entree:');
+    const screens = d.ecrans.map(function (e) { return { key: e.nom, n: num(e.n) }; });
+    $('p-app').innerHTML = '<h1>App et site</h1><p class="cap">' + esc(hourly() ? 'Compté par jour, sans heure : aujourd\'hui depuis minuit.' : caption()) + '</p>' +
+      '<div class="tiles two">' +
+      tile('Écrans ouverts', n(sumOf(screens, 'n')), 'dans l\'app, ' + dailyText()) +
+      tile('Visites du site', state.c ? n(sumOf(entries, 'n')) : '—', plural(sumOf(pages, 'n'), 'page vue', 'pages vues') + ' ' + dailyText()) + '</div>' +
+      '<div class="cols">' +
+      panel('Écrans de l\'app', 'ouvertures', shares(screens, ECRANS, 12, 'Aucune ouverture comptée.')) +
+      panel('Versions installées', 'tous les comptes', versions(d.versions)) +
+      panel('Pages du site', 'vues', shares(pages, PAGES, 6, 'Aucune page vue sur la période.')) +
+      panel('D\'où viennent les visites', 'arrivées', shares(entries, SOURCES, 5, 'Aucune arrivée sur la période.')) + '</div>' +
+      '<p class="note">Des totaux seulement : aucun nom, aucun e-mail, aucune position ne sort de la base. Un navigateur qui demande à ne pas être suivi n\'est pas compté.</p>';
   }
 
-  function renderDownloads() {
-    const rel = state.releases;
-    if (!rel.length) { $('downloads').innerHTML = '<p class="note">Aucune release lisible sur GitHub.</p>'; $('dl-total').textContent = ''; return; }
-    const counts = rel.map(function (r) {
-      return (r.assets || []).reduce(function (s, a) { return s + (/\.apk$/.test(a.name) ? num(a.download_count) : 0); }, 0);
-    });
-    const total = counts.reduce(function (a, b) { return a + b; }, 0);
-    const max = Math.max.apply(null, counts.concat([1]));
-    $('dl-total').textContent = n(total) + ' au total · ' + plural(rel.length, 'version', 'versions');
-    $('downloads').innerHTML = '<table class="t"><thead><tr><th>Version</th><th class="n">Téléch.</th><th></th><th>Publiée le</th></tr></thead><tbody>' +
-      rel.map(function (r, i) {
-        return '<tr><td class="tag">' + esc(r.tag_name) + '</td><td class="n">' + n(counts[i]) + '</td>' +
-          '<td class="mtr">' + gauge(counts[i], max) + '</td>' +
-          '<td>' + esc(longFmt.format(new Date(r.published_at))) + '</td></tr>';
-      }).join('') + '</tbody></table>';
-  }
-
-  function renderSettings() {
-    const st = state.k.settings, t = num(state.k.users.total);
-    $('rg').innerHTML =
-      meter('Limite de mise par semaine', st.stake_limit, t) +
-      meter('Rappel de durée', st.reminder, t) +
-      meter('En pause en ce moment', st.paused, t);
-    $('notifs').innerHTML =
-      meter('Gros gains des amis', st.notify_friend_wins, t) +
-      meter('Records du bar', st.notify_bar_records, t) +
-      meter('Demandes d\'ami', st.notify_friend_requests, t) +
-      meter('Partagent leur plus beau gain', st.share_biggest_win, t);
-  }
-
-  function renderCommunity() {
-    const c = state.k.community, cat = state.k.catalogue;
-    $('community-tiles').innerHTML =
-      tile('Suggestions', n(c.suggestions), n(c.ideas) + ' idées · ' + n(c.bugs) + ' bugs') +
-      tile('Ouvertes', n(c.open), 'à trancher') +
-      tile('Prévues', n(c.planned)) +
-      tile('Livrées', n(c.done), pct(c.done, c.suggestions) + ' des suggestions') +
-      tile('Votes', n(c.votes)) +
-      tile('Signalements', n(c.reports), n(c.reports_open) + ' à traiter') +
-      tile('Tickets au catalogue', n(cat.tickets), n(cat.on_sale) + ' en vente') +
-      tile('Déjà joués', n(cat.played), pct(cat.played, cat.tickets) + ' du catalogue') +
-      tile('Paliers de lots', n(cat.prizes), 'servent au calcul des chances');
-  }
-
-  function renderAll(animate) {
-    const k = state.k;
-    $('stamp').innerHTML = 'Relevé à <b>' + esc(new Date(k.generated_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) + '</b>';
-    $('lede').innerHTML = '<strong>' + plural(k.users.total, 'compte', 'comptes') + ', ' + plural(k.plays.total, 'ticket gratté', 'tickets grattés') +
-      ', ' + plural(k.sessions.total, 'session', 'sessions') + '.</strong> Lu en direct dans la base à chaque actualisation.';
+  // ── Affichage ──────────────────────────────────────────────────────
+  const RENDER = { resume: renderResume, comptes: renderComptes, jeu: renderJeu, couts: renderCouts, app: renderApp };
+  function render() {
+    if (!k()) return;
+    hideTip();
+    const todo = num(k().a_traiter.signalements) + num(k().a_traiter.suggestions);
+    $('badge').hidden = !todo;
+    $('badge').innerHTML = n(todo) + '<span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"> à traiter</span>';
     document.querySelectorAll('[data-period]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-period')) === state.period));
     });
-    renderHero();
-    renderActivity();
-    renderUsers();
-    renderPlay();
-    renderSessions();
-    renderSocial();
-    renderPlaces();
-    renderCosts();
-    renderScreens();
-    renderVersions();
-    renderDownloads();
-    renderSite();
-    renderSettings();
-    renderCommunity();
-    if (animate) {
-      // Arrivées décalées, une seule fois, à la courbe du site.
-      document.querySelectorAll('#content > section').forEach(function (s, i) {
-        s.style.animationDelay = (Math.min(i, 4) * 0.08) + 's';
-        s.classList.add('rise');
-      });
-    }
+    document.querySelectorAll('[role="tab"]').forEach(function (t) {
+      const on = t.getAttribute('data-tab') === state.tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      $('p-' + t.getAttribute('data-tab')).hidden = !on;
+    });
+    // Les coûts se lisent au mois : la période n'y changerait rien.
+    $('period').hidden = state.tab === 'couts';
+    $('month').hidden = state.tab !== 'couts';
+    RENDER[state.tab]();
   }
 
   // ── Interactions ───────────────────────────────────────────────────
-  $('metrics').addEventListener('click', function (e) {
+  function selectTab(name) {
+    if (name === state.tab) { window.scrollTo(0, 0); return; }
+    state.tab = name;
+    remember();
+    render();
+    window.scrollTo(0, 0);
+  }
+  $('tabs').addEventListener('click', function (e) {
+    const t = e.target.closest('[data-tab]');
+    if (t) selectTab(t.getAttribute('data-tab'));
+  });
+  $('tabs').addEventListener('keydown', function (e) {
+    const i = TABS.indexOf(state.tab), last = TABS.length - 1;
+    const to = { ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i === 0 ? last : i - 1, Home: 0, End: last }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    selectTab(TABS[to]);
+    $('t-' + TABS[to]).focus();
+  });
+  $('p-resume').addEventListener('click', function (e) {
     const b = e.target.closest('[data-m]');
     if (!b) return;
     state.metric = b.getAttribute('data-m');
     remember();
-    renderActivity();
+    renderResume();
+    $('p-resume').querySelector('[data-m="' + state.metric + '"]').focus({ preventScroll: true });
   });
   $('period').addEventListener('click', function (e) {
     const b = e.target.closest('[data-period]');
-    if (!b || !state.k) return;
+    if (!b) return;
     state.period = Number(b.getAttribute('data-period'));
     remember();
+    // Le bouton répond tout de suite ; les anciens chiffres restent, pâlis,
+    // le temps que les nouveaux arrivent.
     document.querySelectorAll('[data-period]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-    renderHero();
-    renderActivity();
-    renderSite();
+    if (state.data[state.period]) { asked++; state.shown = state.period; waiting(false); render(); } else load();
   });
-  let resizeTimer;
+  let resizeTimer, lastWidth = window.innerWidth;
   window.addEventListener('resize', function () {
+    // Sur téléphone, la barre d'adresse qui se replie change la hauteur
+    // seule : rien à redessiner.
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { if (state.k) renderActivity(); }, 150);
+    resizeTimer = setTimeout(function () { if (state.tab === 'resume' && k()) renderResume(); }, 150);
   });
 
   // ── Accès ──────────────────────────────────────────────────────────
@@ -1312,52 +867,50 @@
     $('logout-gate').hidden = !canLogout;
   }
 
-  // Les compteurs de téléchargement viennent de l'API GitHub, publique
-  // pour un dépôt public : aucune authentification, aucun secret.
-  function loadReleases() {
-    return fetch(GITHUB_RELEASES)
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .catch(function () { return []; });
+  let asked = 0;
+  function waiting(on) {
+    document.querySelectorAll('.pane').forEach(function (p) { p.classList.toggle('wait', on); });
   }
-
-  let loading = null;
-  function load(animate) {
-    if (loading) return loading;
-    // Le refus vient de la base, pas d'ici : admin_kpis lève une
-    // exception si l'appelant n'est pas administrateur.
-    // admin_compteurs (0137) à part : s'il manque ou échoue, le reste du
-    // tableau s'affiche quand même, sans les compteurs.
-    // admin_dernieres_24h (0149) aussi : sans elle, pas de filtre 24 h.
-    const counters = sb.rpc('admin_compteurs').then(function (res) { return res.error ? null : res.data; }, function () { return null; });
-    const last24 = sb.rpc('admin_dernieres_24h').then(function (res) { return res.error ? null : res.data; }, function () { return null; });
-    loading = Promise.all([sb.rpc('admin_kpis'), loadReleases(), counters, last24]).then(function (r) {
+  // `again` : tout relire. Les anciens chiffres restent à l'écran jusqu'à la
+  // réponse.
+  function load(again) {
+    const turn = ++asked, period = state.period;
+    waiting(true);
+    // admin_compteurs à part : s'il échoue, le reste s'affiche quand même.
+    const counters = state.c && !again ? Promise.resolve(state.c)
+      : sb.rpc('admin_compteurs').then(function (r) { return r.error ? null : r.data; }, function () { return null; });
+    return Promise.all([sb.rpc('admin_tableau', { p_jours: period }), counters]).then(function (r) {
+      // Une période choisie entre-temps : sa réponse à elle s'affichera.
+      if (turn !== asked) return;
       const out = r[0];
       if (out.error) {
-        showGate('<span class="err">Ce compte n\'est pas administrateur.</span>', true);
+        // Le refus vient de la base (P0001), pas d'ici.
+        const refused = out.error.code === 'P0001';
+        showGate('<span class="err">' + (refused ? 'Ce compte n\'est pas administrateur.' : 'Les chiffres n\'ont pas pu être lus. Recharge la page.') + '</span>', true);
         return;
       }
-      state.k = out.data;
-      state.releases = Array.isArray(r[1]) ? r[1] : [];
-      state.c = r[2];
-      state.h = r[3] && Array.isArray(r[3].hourly) && r[3].hourly.length ? r[3] : null;
-      document.querySelector('[data-period="1"]').hidden = !state.h;
-      if (!state.h && hourly()) state.period = 30;
-      mergeCounters();
+      if (again) state.data = {};
+      state.data[period] = out.data;
+      state.shown = period;
+      state.c = r[1];
       $('gate').hidden = true;
       $('board').hidden = false;
-      renderAll(animate);
-    }).finally(function () { loading = null; });
-    return loading;
+      render();
+    }).catch(function () {
+      if (turn === asked) showGate('<span class="err">Pas de réponse. Vérifie ta connexion et recharge la page.</span>', true);
+    }).finally(function () {
+      if (turn === asked) waiting(false);
+    });
   }
 
   sb.auth.getSession().then(function (res) {
     if (!res.data.session) { showGate('Réservé aux administrateurs de Dooka.', false); return; }
-    return load(true);
+    if (!asked) load();
   });
   // Au retour de Google, la session peut s'installer après le premier
   // getSession : on charge dès qu'elle arrive.
   sb.auth.onAuthStateChange(function (event) {
-    if (event === 'SIGNED_IN' && !state.k) load(true);
+    if (event === 'SIGNED_IN' && !asked) load();
   });
 
   $('login').addEventListener('click', function () {
@@ -1371,7 +924,7 @@
   $('refresh').addEventListener('click', function () {
     const b = $('refresh');
     b.disabled = true;
-    load(false).then(function () { b.disabled = false; });
+    load(true).then(function () { b.disabled = false; });
   });
   function signOut() { sb.auth.signOut().then(function () { window.location.reload(); }); }
   $('logout').addEventListener('click', signOut);
