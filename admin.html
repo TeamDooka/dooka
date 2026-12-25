@@ -8,7 +8,7 @@
      autorisé par son empreinte SHA-256 : le modifier, même d’un espace,
      impose de recalculer l’empreinte (la console du navigateur donne la
      nouvelle valeur), sinon la page cesse de fonctionner. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-gyYriVJ05OmHaW6Mnl/FNYaHEAlNUlqeVxvhYIL9EX0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-8VObMcJ/9PkmmNfb61/Lkvz/EYl5IVW9rJYLCHFuPck='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <meta name="referrer" content="no-referrer" />
 <meta name="robots" content="noindex, nofollow" />
 <title>Dooka — Tableau de bord</title>
@@ -83,7 +83,6 @@
 
   /* ---------- Tuiles ---------- */
   .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tile { display: block; width: 100%; text-align: left; font: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px 15px; min-width: 0; }
   .tile .k { display: block; font-size: 13px; color: var(--text-2); }
@@ -724,8 +723,8 @@
         ['https://platform.claude.com/usage', 'Anthropic', 'crédit restant'],
         ['https://console.cloud.google.com/billing', 'Google Cloud', 'facture'],
         ['https://supabase.com/dashboard/project/ybnacpzicldzsmmypupj', 'Supabase', 'trafic sortant'],
-        ['https://play.google.com/console', 'Google Play', 'installations'],
-        ['https://appstoreconnect.apple.com', 'App Store', 'installations']
+        ['https://play.google.com/console', 'Google Play', 'avis et plantages'],
+        ['https://appstoreconnect.apple.com', 'App Store', 'avis et ventes']
       ].map(function (l) { return '<li><a href="' + l[0] + '" target="_blank" rel="noopener noreferrer">' + l[1] + '<span>' + l[2] + '</span></a></li>'; }).join('') + '</ul>' +
         '<p class="note">Ici, ce sont des estimations : les appels comptés par Dooka, aux tarifs publics de décembre 2026.</p>') + '</div>';
   }
@@ -772,12 +771,31 @@
       top.map(function (v) { return row(v.version, n(v.count), v.count, max, { side: pct(v.count, total) }); }).join('') +
       (rest ? row('Plus anciennes ou inconnues', n(rest), rest, max, { side: pct(rest, total) }) : '');
   }
+  // Relevées une fois par jour chez Google et Apple (0189). Les stores ont
+  // jusqu'à une semaine de retard : la tuile dit toujours jusqu'à quel jour
+  // elle sait, et sur 24 h elle montre le dernier jour connu.
+  function storeTile(label, key, goneKey) {
+    const all = ((state.c && state.c.jours) || []).filter(function (r) { return r.cle === 'installations:' + key; });
+    if (!all.length) return tile(label, '—', 'pas encore branché');
+    const last = all.map(function (r) { return r.day; }).sort().pop();
+    const from = hourly() ? last : k().serie[0].jour;
+    const total = function (name) {
+      return sumOf(((state.c && state.c.jours) || []).filter(function (r) { return r.cle === 'installations:' + name && r.day >= from; }), 'n');
+    };
+    const gone = goneKey ? total(goneKey) : 0;
+    const when = shortFmt.format(day(last));
+    if (last < from) return tile(label, '—', 'chiffres connus jusqu\'au ' + esc(when));
+    return tile(label, n(total(key)), (hourly() ? 'le ' + esc(when) + ', dernier jour connu' : 'jusqu\'au ' + esc(when)) +
+      (gone ? ' · ' + plural(gone, 'désinstallation', 'désinstallations') : ''));
+  }
   function renderApp() {
     const d = k();
     const pages = counted('site:'), entries = counted('site_entree:');
     const screens = d.ecrans.map(function (e) { return { key: e.nom, n: num(e.n) }; });
     $('p-app').innerHTML = '<h1>App et site</h1><p class="cap">' + esc(hourly() ? 'Compté par jour, sans heure : aujourd\'hui depuis minuit.' : caption()) + '</p>' +
-      '<div class="tiles two">' +
+      '<div class="tiles four">' +
+      storeTile('Installations Android', 'android', 'android_retraits') +
+      storeTile('Installations iPhone', 'ios') +
       tile('Écrans ouverts', n(sumOf(screens, 'n')), 'dans l\'app, ' + dailyText()) +
       tile('Visites du site', state.c ? n(sumOf(entries, 'n')) : '—', plural(sumOf(pages, 'n'), 'page vue', 'pages vues') + ' ' + dailyText()) + '</div>' +
       '<div class="cols">' +
