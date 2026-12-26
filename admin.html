@@ -8,7 +8,7 @@
      autorisé par son empreinte SHA-256 : le modifier, même d’un espace,
      impose de recalculer l’empreinte (la console du navigateur donne la
      nouvelle valeur), sinon la page cesse de fonctionner. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-8VObMcJ/9PkmmNfb61/Lkvz/EYl5IVW9rJYLCHFuPck='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-sEEk53Q+DT24zqqg3+JrtLhBO4+kSPN1K7Rp/b+mUCg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://ybnacpzicldzsmmypupj.supabase.co https://lh3.googleusercontent.com; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <meta name="referrer" content="no-referrer" />
 <meta name="robots" content="noindex, nofollow" />
 <title>Dooka — Tableau de bord</title>
@@ -79,6 +79,9 @@
   .note b { color: var(--text-2); font-weight: 500; }
 
   .alert { display: flex; gap: 12px; align-items: center; margin: 0 0 12px; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(242, 193, 78, .35); background: rgba(242, 193, 78, .07); color: var(--text); font-size: 14px; }
+  button.alert, a.alert { appearance: none; width: 100%; text-align: left; font: 400 14px/1.4 var(--font); cursor: pointer; text-decoration: none; transition: border-color .2s var(--ease), background-color .2s var(--ease); }
+  button.alert:hover, a.alert:hover { border-color: rgba(242, 193, 78, .7); background: rgba(242, 193, 78, .11); color: var(--text); }
+  .alert .go { margin-left: auto; color: #F2C14E; font-weight: 500; white-space: nowrap; }
   .alert svg { flex: none; width: 20px; height: 20px; fill: none; stroke: #F2C14E; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
   /* ---------- Tuiles ---------- */
@@ -87,6 +90,7 @@
   .tile { display: block; width: 100%; text-align: left; font: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px 15px; min-width: 0; }
   .tile .k { display: block; font-size: 13px; color: var(--text-2); }
   .tile .v { display: block; margin-top: 6px; font-weight: 600; font-size: 28px; line-height: 1.1; letter-spacing: -.025em; color: var(--text); }
+  .note + details.raw, details.raw + .cols { margin-top: 12px; }
   .tile .s { display: block; margin-top: 5px; font-size: 13px; line-height: 1.35; color: var(--text-3); }
   button.tile { appearance: none; cursor: pointer; transition: border-color .2s var(--ease), background-color .2s var(--ease); }
   button.tile:hover { border-color: var(--line-2); }
@@ -122,6 +126,31 @@
   table.t td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--app-line); color: var(--text-2); white-space: nowrap; }
   table.t td:first-child { color: var(--text); }
   table.t .n { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .chart .line { fill: none; stroke: var(--green); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .proj { stroke-dasharray: 2 5; opacity: .75; }
+  .chart .cap-l { stroke: #F2C14E; stroke-width: 1.5; }
+  .chart .cap-t { fill: var(--text-2); font: 500 12px var(--font); }
+  .chart .dot { fill: var(--green); stroke: var(--surface); stroke-width: 2; }
+
+  /* ---------- Signalements ---------- */
+  dialog.sheet { width: min(560px, 100%); max-width: none; max-height: min(760px, 100dvh); margin: auto; padding: 0; color: var(--text); background: var(--bg-raise); border: 1px solid var(--line-2); border-radius: 20px; overflow: auto; overscroll-behavior: contain; }
+  dialog.sheet::backdrop { background: rgba(0, 0, 0, .65); }
+  .sheet-h { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 12px 14px 20px; background: var(--bg-raise); border-bottom: 1px solid var(--line); }
+  .sheet-h h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 1.2; outline: none; }
+  .sheet-b { padding: 16px 20px calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .report { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+  .report + .report { margin-top: 12px; }
+  .report .who { display: flex; gap: 12px; align-items: center; }
+  .report .who img { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--card); }
+  .report .who b { display: block; font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+  .report .who span { display: block; font-size: 13px; color: var(--text-3); }
+  .report blockquote { margin: 12px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--line-2); font-size: 14px; color: var(--text-2); white-space: pre-line; overflow-wrap: anywhere; }
+  .report .why { margin: 12px 0 0; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
+  .report .why b { color: var(--text); font-weight: 500; }
+  .report .acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .report .acts .btn { padding: 0 6px; font-size: 14px; }
+  .report .bad { margin: 10px 0 0; font-size: 13px; color: var(--neg); }
 
   /* ---------- Rangées à jauge : libellé et valeur, jauge dessous ---------- */
   .row { padding: 11px 0; border-top: 1px solid var(--app-line); }
@@ -179,6 +208,7 @@
   .gate .again { margin-top: 14px; }
 
   @media (max-width: 860px) {
+    dialog.sheet { width: 100%; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
     html { scroll-padding: 64px 0 calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); }
     .nav-in { height: 56px; }
     .bar-in { min-height: 62px; }
@@ -265,6 +295,12 @@
     <section class="pane" role="tabpanel" id="p-app" aria-labelledby="t-app" tabindex="-1" hidden></section>
   </main>
 </div>
+
+<!-- Les signalements à classer, ouverts depuis le Résumé -->
+<dialog class="sheet" id="reports" aria-labelledby="reports-t">
+  <div class="sheet-h"><h2 id="reports-t" tabindex="-1" autofocus>Signalements</h2><button class="btn btn-ghost" id="reports-x" type="button">Fermer</button></div>
+  <div class="sheet-b" id="reports-b"></div>
+</dialog>
 
 <div class="tip" id="tip" role="tooltip"></div>
 
@@ -499,17 +535,17 @@
     { key: 'mise', label: 'Misé', unit: 'eur', play: true, note: 'Mise saisie, sinon le prix du ticket.' },
     { key: 'gain', label: 'Gagné', unit: 'eur', play: true, note: 'Gains notés par les joueurs.' }
   ];
+  const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>';
+  // Les suggestions se tranchent dans les Issues, par un label.
+  const ISSUES = 'https://github.com/TeamDooka/Dooka_code/issues?q=' + encodeURIComponent('is:open label:"à trancher"');
   function renderResume() {
     const d = k(), now = d.periode.maintenant, todo = d.a_traiter;
     const m = METRICS.filter(function (x) { return x.key === state.metric; })[0] || METRICS[0];
-    const todoText = [
-      num(todo.signalements) ? plural(todo.signalements, 'signalement', 'signalements') : '',
-      num(todo.suggestions) ? plural(todo.suggestions, 'suggestion', 'suggestions') : ''
-    ].filter(Boolean).join(' et ');
     const cost = monthCost();
 
     $('p-resume').innerHTML = '<h1>Résumé</h1><p class="cap">' + esc(caption()) + '</p>' +
-      (todoText ? '<p class="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg><span>À traiter dans l\'app : ' + todoText + '.</span></p>' : '') +
+      (num(todo.signalements) ? '<button type="button" class="alert" data-reports>' + FLAG + '<span>' + plural(todo.signalements, 'signalement à traiter', 'signalements à traiter') + '</span><span class="go">Ouvrir ›</span></button>' : '') +
+      (num(todo.suggestions) ? '<a class="alert" href="' + ISSUES + '" target="_blank" rel="noopener noreferrer">' + FLAG + '<span>' + plural(todo.suggestions, 'suggestion à trancher', 'suggestions à trancher') + '</span><span class="go">GitHub ›</span></a>' : '') +
       '<div class="tiles" role="group" aria-label="Indicateur affiché sur la courbe">' + METRICS.map(function (x) {
         const f = x.unit === 'eur' ? eurShort : n;
         return '<button type="button" class="tile" data-m="' + x.key + '" aria-pressed="' + (x.key === m.key) + '"><span class="k">' + esc(x.label) + '</span>' +
@@ -539,6 +575,72 @@
         return '<tr><td>' + esc(f.format(new Date(r.debut))) + '</td>' +
           cols.map(function (c) { return '<td class="n">' + c[2](r[c[1]]) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table>';
+  }
+
+  // ── Signalements (0193) ────────────────────────────────────────────
+  // Le seul endroit de la page qui montre des noms : on ne juge pas un
+  // signalement sur un identifiant.
+  const TARGETS = { profile: 'Profil', suggestion: 'Suggestion', pmu_bar: 'Bar ajouté', play_proof: 'Gain noté', group: 'Bande' };
+  const REASONS = { spam: 'Spam ou publicité', faux: 'Information fausse ou trompeuse', harcelement: 'Harcèlement, insultes', haine: 'Propos haineux ou discriminatoires', sexuel: 'Contenu sexuel', violence: 'Violence', autre: 'Autre chose' };
+  // Une adresse d'image vient d'un joueur : seuls nos deux hébergeurs, les
+  // mêmes que dans la politique de sécurité en tête de page.
+  function safeImage(url) {
+    return /^https:\/\/(ybnacpzicldzsmmypupj\.supabase\.co|lh3\.googleusercontent\.com)\//.test(url || '') ? url : null;
+  }
+  function reportCard(x) {
+    const c = x.cible, image = c && safeImage(c.image);
+    const name = !c ? 'Contenu supprimé depuis' : c.nom || (x.type === 'profile' ? 'Joueur sans nom' : TARGETS[x.type]);
+    const owner = x.proprietaire && x.type !== 'profile' ? ' de ' + x.proprietaire : '';
+    return '<article class="report" data-id="' + esc(x.id) + '"><div class="who">' +
+      (image ? '<img src="' + esc(image) + '" alt="" width="56" height="56" />' : '') +
+      '<div><b>' + esc(name) + '</b><span>' + esc((TARGETS[x.type] || x.type) + owner) +
+      (c && c.montant != null ? ' · ' + eur(c.montant) : '') + '</span></div></div>' +
+      (c && c.texte ? '<blockquote>' + esc(c.texte) + '</blockquote>' : '') +
+      '<p class="why"><b>' + esc(REASONS[x.raison] || x.raison) + '</b>' + (x.details ? ' : ' + esc(x.details) : '') +
+      '<br />Signalé par ' + esc(x.par || 'un joueur sans nom') + ' le ' + esc(longFmt.format(new Date(x.le))) + '</p>' +
+      '<div class="acts"><button type="button" class="btn btn-ghost" data-status="dismissed">Sans suite</button>' +
+      '<button type="button" class="btn btn-ghost" data-status="reviewed">Vu</button>' +
+      '<button type="button" class="btn btn-ghost" data-status="actioned">Sanctionné</button></div></article>';
+  }
+  function reportsFoot(count) {
+    return count
+      ? '<p class="note">Ces boutons classent le signalement, rien de plus : ils ne suppriment ni le contenu ni le compte, et le joueur n\'est pas prévenu.</p>'
+      : '<p class="note">Plus rien à traiter.</p>';
+  }
+  function openReports() {
+    const body = $('reports-b');
+    body.innerHTML = '<p class="note">Chargement…</p>';
+    $('reports').showModal();
+    sb.rpc('admin_signalements').then(function (res) {
+      if (res.error) { body.innerHTML = '<p class="note">Les signalements n\'ont pas pu être lus. Ferme et réessaie.</p>'; return; }
+      const list = res.data || [];
+      body.innerHTML = list.map(reportCard).join('') + reportsFoot(list.length);
+      countReports(list.length);
+    }, function () { body.innerHTML = '<p class="note">Pas de réponse. Vérifie ta connexion et réessaie.</p>'; });
+  }
+  // Le nombre affiché derrière suit, sur toutes les périodes déjà lues.
+  function countReports(count) {
+    Object.keys(state.data).forEach(function (key) { state.data[key].a_traiter.signalements = count; });
+    render();
+  }
+  function decide(button) {
+    const card = button.closest('.report'), buttons = card.querySelectorAll('button');
+    const old = card.querySelector('.bad');
+    if (old) old.remove();
+    buttons.forEach(function (b) { b.disabled = true; });
+    const failed = function () {
+      buttons.forEach(function (b) { b.disabled = false; });
+      card.insertAdjacentHTML('beforeend', '<p class="bad" role="alert">Pas enregistré. Réessaie.</p>');
+    };
+    // `select` : sans droit, la base ne modifie aucune ligne et ne dit rien.
+    sb.from('content_reports').update({ status: button.getAttribute('data-status') }).eq('id', card.getAttribute('data-id')).select('id').then(function (res) {
+      if (res.error || !res.data || res.data.length !== 1) { failed(); return; }
+      card.remove();
+      const left = $('reports-b').querySelectorAll('.report').length;
+      if (!left) $('reports-b').innerHTML = reportsFoot(0);
+      countReports(left);
+      $('reports-t').focus();
+    }, failed);
   }
 
   // ── Comptes ────────────────────────────────────────────────────────
@@ -649,19 +751,22 @@
     { key: 'reponse', label: 'Réponse automatique aux suggestions', model: 'Haiku 5.5', price: HAIKU },
     { key: 'traduction', label: 'Traduction des événements', model: 'Haiku 5.5', price: HAIKU }
   ];
-  function googleUse(s) { return s.keys.reduce(function (t, key) { return t + cnt(state.c.mois, key); }, 0); }
-  function claudeUse(u) {
-    const out = { calls: cnt(state.c.mois, 'anthropic:' + u.key), tokens: 0, cost: 0 };
+  // `of` : les compteurs du mois, ou ceux arrêtés à un jour (monthTo).
+  function googleUse(s, of) { return s.keys.reduce(function (t, key) { return t + cnt(of || state.c.mois, key); }, 0); }
+  function claudeUse(u, of) {
+    of = of || state.c.mois;
+    const out = { calls: cnt(of, 'anthropic:' + u.key), tokens: 0, cost: 0 };
     Object.keys(u.price).forEach(function (g) {
-      const v = cnt(state.c.mois, 'anthropic:' + u.key + '_' + g);
+      const v = cnt(of, 'anthropic:' + u.key + '_' + g);
       out.tokens += v;
       out.cost += (v * u.price[g]) / 1e6;
     });
     return out;
   }
-  function googleCost(times) {
-    return GOOGLE.reduce(function (t, s) { return t + (Math.max(0, Math.round(googleUse(s) * times) - s.free) * s.price) / 1000; }, 0);
+  function googleCost(times, of) {
+    return GOOGLE.reduce(function (t, s) { return t + (Math.max(0, Math.round(googleUse(s, of) * times) - s.free) * s.price) / 1000; }, 0);
   }
+  function claudeCost(of) { return CLAUDE.reduce(function (t, u) { return t + claudeUse(u, of).cost; }, 0); }
   // Le rythme du mois, prolongé jusqu'à sa fin. Un compteur né en cours de
   // mois n'est prolongé que depuis son premier jour.
   function paceOf(family) {
@@ -673,12 +778,77 @@
   }
   function monthCost() {
     if (!state.c) return null;
-    const google = googleCost(1), claude = CLAUDE.reduce(function (t, u) { return t + claudeUse(u).cost; }, 0);
+    const google = googleCost(1), claude = claudeCost();
     return { google: google, claude: claude, total: google + claude, projected: googleCost(paceOf('google')) + claude * paceOf('anthropic') };
   }
 
   // Un total sans Anthropic ne doit pas passer pour un total complet.
   function covered() { return since('anthropic') ? 'Google et Anthropic' : 'Google seul pour l\'instant'; }
+
+  // Le mois, jour après jour : chaque jour porte le cumul depuis le 1er.
+  function monthDays() {
+    const today = k().serie[k().serie.length - 1].jour, month = today.slice(0, 7);
+    const byDay = {}, sum = {}, out = [];
+    ((state.c && state.c.jours) || []).forEach(function (r) {
+      if (r.day.slice(0, 7) === month) (byDay[r.day] || (byDay[r.day] = [])).push(r);
+    });
+    for (let d = 1; d <= Number(today.slice(8, 10)); d++) {
+      const key = month + '-' + (d < 10 ? '0' : '') + d;
+      (byDay[key] || []).forEach(function (r) { sum[r.cle] = num(sum[r.cle]) + num(r.n); });
+      out.push({ day: key, calls: googleUse(GOOGLE[0], sum), cost: googleCost(1, sum) + claudeCost(sum) });
+    }
+    return out;
+  }
+  // Le cumul du mois en trait plein, la projection en pointillé jusqu'au
+  // dernier jour, et le plafond quand il y en a un.
+  function drawMonth(host, days, m) {
+    const W = Math.max(260, Math.round(host.clientWidth)), H = host.clientHeight || 200;
+    const L = 48, R = 8, T = 14, B = 26, pw = W - L - R, ph = H - T - B;
+    const first = day(days[0].day), last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+    const top = Math.max(m.projected, days[days.length - 1][m.key]);
+    const max = m.cap ? Math.max(m.cap * 1.18, top * 1.05) : niceMax(top);
+    const x = function (d) { return L + ((d - 1) / (last - 1)) * pw; };
+    const y = function (v) { return T + ph - (v / max) * ph; };
+    const pt = function (d, v) { return x(d).toFixed(1) + ' ' + y(v).toFixed(1); };
+    let out = '';
+    (m.cap ? [0, m.cap / 2, m.cap] : [0, max / 2, max]).forEach(function (v) {
+      out += '<line class="' + (v ? (v === m.cap ? 'cap-l' : 'grid') : 'base') + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>' +
+        '<text class="ax" x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + esc(m.axis(v)) + '</text>';
+    });
+    if (m.cap) out += '<text class="cap-t" x="' + (L + 2) + '" y="' + (y(m.cap) - 7) + '">' + esc(m.capText) + '</text>';
+    [1, Math.ceil(last / 2), last].forEach(function (d, i) {
+      const date = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), d, 12));
+      out += '<text class="ax" x="' + x(d) + '" y="' + (H - 6) + '" text-anchor="' + ['start', 'middle', 'end'][i] + '">' + esc(shortFmt.format(date)) + '</text>';
+    });
+    const now = days.length, v = days[now - 1][m.key];
+    if (now < last) out += '<path class="line proj" d="M' + pt(now, v) + ' L' + pt(last, m.projected) + '"/>';
+    out += '<path class="line" d="M' + days.map(function (d, i) { return pt(i + 1, d[m.key]); }).join(' L') + '"/>' +
+      '<circle class="dot" r="4.5" cx="' + x(now) + '" cy="' + y(v) + '"/><rect x="' + L + '" y="0" width="' + pw + '" height="' + H + '" fill="transparent"/>';
+    host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + out + '</svg>';
+    const svg = host.firstChild, dot = svg.querySelector('.dot');
+    function show(e) {
+      const rect = svg.getBoundingClientRect();
+      const d = Math.max(1, Math.min(now, Math.round((((e.clientX - rect.left) / rect.width) * W - L) / pw * (last - 1)) + 1));
+      dot.setAttribute('cx', x(d)); dot.setAttribute('cy', y(days[d - 1][m.key]));
+      showTip('Au ' + esc(shortFmt.format(day(days[d - 1].day))) + ' · <b>' + esc(m.value(days[d - 1][m.key])) + '</b>', e.clientX, e.clientY);
+    }
+    function clear() { hideTip(); dot.setAttribute('cx', x(now)); dot.setAttribute('cy', y(v)); }
+    svg.addEventListener('pointerdown', show);
+    svg.addEventListener('pointermove', show);
+    svg.addEventListener('pointerleave', clear);
+    svg.addEventListener('pointercancel', clear);
+  }
+
+  // Ce qui borne la facture. Les deux montants se règlent chez Google et
+  // chez Anthropic, qui ne les donnent pas : à recopier ici, en dollars par
+  // mois (null : pas encore recopié). Le reste est écrit dans le code
+  // (google-maps-proxy, trier.mjs, reply-to-suggestion).
+  const BUDGET = { google: null, anthropic: null };
+  const LIMITS = [
+    ['Appels Google par joueur', '400 par heure, 1 500 par jour'],
+    ['Suggestions analysées', '5 par nuit'],
+    ['Réponses automatiques', '10 par joueur et par jour']
+  ];
 
   // Offre gratuite de Supabase (novembre 2026).
   const SUPA_DB_MB = 500, SUPA_STORAGE_MB = 1024, SUPA_MAU = 50000;
@@ -696,6 +866,12 @@
     const first = GOOGLE[0], used = googleUse(first);
     const claudeStart = since('anthropic');
 
+    const days = monthDays();
+    const budget = BUDGET.google && BUDGET.anthropic ? BUDGET.google + BUDGET.anthropic : 0;
+    const spend = { key: 'cost', projected: cost.projected, cap: budget, capText: 'Plafond : ' + usd(budget), axis: function (v) { return nf1.format(v) + NBSP + '$'; }, value: usd };
+    const calls = { key: 'calls', projected: Math.round(used * paceOf('google')), cap: first.free, capText: 'Gratuit jusqu\'à ' + n(first.free), axis: n, value: function (v) { return plural(v, 'appel', 'appels'); } };
+    const amount = function (v) { return v ? usd(v) + ' par mois' : 'montant à recopier'; };
+
     $('p-couts').innerHTML = '<h1>Coûts</h1><p class="cap">Le mois en cours : c\'est lui que Google et Anthropic facturent.</p>' +
       '<div class="tiles four">' +
       tile('Dépensé', usd(cost.total), covered()) +
@@ -703,6 +879,15 @@
       tile('Google', usd(cost.google), cost.google ? 'au-delà du gratuit' : 'tout tient dans le gratuit') +
       tile('Anthropic', claudeStart ? usd(cost.claude) : '—', claudeStart ? 'dès le premier appel' : 'pas encore compté') + '</div>' +
       '<div class="cols">' +
+      panel('Dépense du mois', 'cumul, en dollars', '<div class="chart" id="c-spend" role="img" aria-label="Dépense cumulée du mois : ' + usd(cost.total) + ', projection ' + usd(cost.projected) + '. Le détail est dans le tableau."></div>') +
+      panel('Google avant de payer', 'cumul des appels', '<div class="chart" id="c-calls" role="img" aria-label="Appels Google du mois : ' + n(used) + ' sur ' + n(first.free) + ' gratuits. Le détail est dans le tableau."></div>') + '</div>' +
+      '<p class="note">En pointillé, la projection jusqu\'à la fin du mois.</p>' +
+      '<details class="raw"><summary>Voir les chiffres</summary><div class="scroll" tabindex="0" role="region" aria-label="Cumul jour par jour"><table class="t"><thead><tr><th>Jour</th><th class="n">Dépense</th><th class="n">Appels Google</th></tr></thead><tbody>' +
+      days.slice().reverse().map(function (d) { return '<tr><td>' + esc(dayFmt.format(day(d.day))) + '</td><td class="n">' + usd(d.cost) + '</td><td class="n">' + n(d.calls) + '</td></tr>'; }).join('') + '</tbody></table></div></details>' +
+      '<div class="cols">' +
+      panel('Plafonds en place', '',
+        row('Budget Google Cloud', amount(BUDGET.google), null, null) + row('Limite Anthropic', amount(BUDGET.anthropic), null, null) +
+        LIMITS.map(function (l) { return row(l[0], l[1], null, null); }).join('')) +
       panel('Google', 'part du gratuit utilisée', GOOGLE.map(function (s) {
         const u = googleUse(s);
         return row(s.label, pct(u, s.free), u, s.free, { side: n(u) + ' sur ' + n(s.free), note: esc(s.api) + ', puis ' + nf.format(s.price) + NBSP + '$ les 1' + NBSP + '000' });
@@ -727,6 +912,8 @@
         ['https://appstoreconnect.apple.com', 'App Store', 'avis et ventes']
       ].map(function (l) { return '<li><a href="' + l[0] + '" target="_blank" rel="noopener noreferrer">' + l[1] + '<span>' + l[2] + '</span></a></li>'; }).join('') + '</ul>' +
         '<p class="note">Ici, ce sont des estimations : les appels comptés par Dooka, aux tarifs publics de décembre 2026.</p>') + '</div>';
+    drawMonth($('c-spend'), days, spend);
+    drawMonth($('c-calls'), days, calls);
   }
 
   // ── App et site ────────────────────────────────────────────────────
@@ -803,7 +990,7 @@
       panel('Versions installées', 'tous les comptes', versions(d.versions)) +
       panel('Pages du site', 'vues', shares(pages, PAGES, 6, 'Aucune page vue sur la période.')) +
       panel('D\'où viennent les visites', 'arrivées', shares(entries, SOURCES, 5, 'Aucune arrivée sur la période.')) + '</div>' +
-      '<p class="note">Des totaux seulement : aucun nom, aucun e-mail, aucune position ne sort de la base. Un navigateur qui demande à ne pas être suivi n\'est pas compté.</p>';
+      '<p class="note">Des totaux seulement : aucun nom, aucun e-mail, aucune position. Les signalements à traiter sont la seule exception. Un navigateur qui demande à ne pas être suivi n\'est pas compté.</p>';
   }
 
   // ── Affichage ──────────────────────────────────────────────────────
@@ -850,12 +1037,19 @@
     $('t-' + TABS[to]).focus();
   });
   $('p-resume').addEventListener('click', function (e) {
+    if (e.target.closest('[data-reports]')) { openReports(); return; }
     const b = e.target.closest('[data-m]');
     if (!b) return;
     state.metric = b.getAttribute('data-m');
     remember();
     renderResume();
     $('p-resume').querySelector('[data-m="' + state.metric + '"]').focus({ preventScroll: true });
+  });
+  $('reports-x').addEventListener('click', function () { $('reports').close(); });
+  $('reports').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-status]');
+    if (b) decide(b);
+    else if (e.target === $('reports')) $('reports').close();
   });
   $('period').addEventListener('click', function (e) {
     const b = e.target.closest('[data-period]');
@@ -874,7 +1068,7 @@
     if (window.innerWidth === lastWidth) return;
     lastWidth = window.innerWidth;
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { if (state.tab === 'resume' && k()) renderResume(); }, 150);
+    resizeTimer = setTimeout(function () { if ((state.tab === 'resume' || state.tab === 'couts') && k()) RENDER[state.tab](); }, 150);
   });
 
   // ── Accès ──────────────────────────────────────────────────────────
