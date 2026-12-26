@@ -8,7 +8,7 @@
      autorisé par son empreinte SHA-256 : le modifier, même d’un espace,
      impose de recalculer l’empreinte (la console du navigateur donne la
      nouvelle valeur), sinon la page cesse de fonctionner. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-8i5LJyceYCropx9/fR+o4ZYf7k5e5VMuQlRwuasDSFE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://ybnacpzicldzsmmypupj.supabase.co https://lh3.googleusercontent.com; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-swwjauSixzz1/uTmMri0ZgKaea1NyrFNvWdqiMjSEWA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://ybnacpzicldzsmmypupj.supabase.co https://lh3.googleusercontent.com; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <meta name="referrer" content="no-referrer" />
 <meta name="robots" content="noindex, nofollow" />
 <title>Dooka — Tableau de bord</title>
@@ -744,10 +744,10 @@
   ];
   // Anthropic : prix par million de jetons, selon le modèle de chaque usage
   // (reply-to-suggestion, scripts/suggestions/trier.mjs, translate-event).
-  const OPUS = { entree: 4, cache_ecrit: 5, cache_lu: 0.2, sortie: 20 };
+  const SONNET = { entree: 2, cache_ecrit: 2.5, cache_lu: 0.1, sortie: 10 };
   const HAIKU = { entree: 0.1, cache_ecrit: 0.125, cache_lu: 0.01, sortie: 0.5 };
   const CLAUDE = [
-    { key: 'tri', label: 'Tri des suggestions', model: 'Opus 5.5, chaque nuit s\'il y a du nouveau', price: OPUS },
+    { key: 'tri', label: 'Tri des suggestions', model: 'Sonnet 5.6, chaque nuit s\'il y a du nouveau', price: SONNET },
     { key: 'reponse', label: 'Réponse automatique aux suggestions', model: 'Haiku 5.5', price: HAIKU },
     { key: 'traduction', label: 'Traduction des événements', model: 'Haiku 5.5', price: HAIKU }
   ];
