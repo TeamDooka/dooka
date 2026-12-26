@@ -8,7 +8,7 @@
      autorisé par son empreinte SHA-256 : le modifier, même d’un espace,
      impose de recalculer l’empreinte (la console du navigateur donne la
      nouvelle valeur), sinon la page cesse de fonctionner. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-JM5fo7eQ62e19ts6djDaLpEQ/dvkS3ejN3pEea1wods='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://ybnacpzicldzsmmypupj.supabase.co https://lh3.googleusercontent.com; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-8i5LJyceYCropx9/fR+o4ZYf7k5e5VMuQlRwuasDSFE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://ybnacpzicldzsmmypupj.supabase.co https://lh3.googleusercontent.com; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <meta name="referrer" content="no-referrer" />
 <meta name="robots" content="noindex, nofollow" />
 <title>Dooka — Tableau de bord</title>
@@ -839,11 +839,12 @@
     svg.addEventListener('pointercancel', clear);
   }
 
-  // Ce qui borne la facture. Les deux montants se règlent chez Google et
-  // chez Anthropic, qui ne les donnent pas : à recopier ici, en dollars par
-  // mois (null : pas encore recopié). Le reste est écrit dans le code
-  // (google-maps-proxy, trier.mjs, reply-to-suggestion).
-  const BUDGET = { google: null, anthropic: 40 };
+  // Ce qui borne la facture, recopié des consoles, qui ne le donnent pas.
+  // Google est en euros et ne concerne que Google : il reste dans la liste,
+  // la courbe (en dollars) ne porte que la limite Anthropic. Le reste est
+  // écrit dans le code (google-maps-proxy, trier.mjs, reply-to-suggestion).
+  const ANTHROPIC_LIMIT = 40;
+  const GOOGLE_BUDGET = 10;
   const LIMITS = [
     ['Appels Google par joueur', '400 par heure, 1 500 par jour'],
     ['Suggestions analysées', '5 par nuit'],
@@ -867,13 +868,8 @@
     const claudeStart = since('anthropic');
 
     const days = monthDays();
-    // Un seul des deux montants connu : la ligne porte son nom, pour ne pas
-    // passer pour le plafond des deux.
-    const budget = num(BUDGET.google) + num(BUDGET.anthropic);
-    const budgetName = BUDGET.google && BUDGET.anthropic ? 'Plafond' : BUDGET.google ? 'Budget Google' : 'Limite Anthropic';
-    const spend = { key: 'cost', projected: cost.projected, cap: budget, capText: budgetName + ' : ' + n(budget) + NBSP + '$', axis: function (v) { return nf1.format(v) + NBSP + '$'; }, value: usd };
+    const spend = { key: 'cost', projected: cost.projected, cap: ANTHROPIC_LIMIT, capText: 'Limite Anthropic : ' + n(ANTHROPIC_LIMIT) + NBSP + '$', axis: function (v) { return nf1.format(v) + NBSP + '$'; }, value: usd };
     const calls = { key: 'calls', projected: Math.round(used * paceOf('google')), cap: first.free, capText: 'Gratuit jusqu\'à ' + n(first.free), axis: n, value: function (v) { return plural(v, 'appel', 'appels'); } };
-    const amount = function (v) { return v ? n(v) + NBSP + '$ par mois' : 'montant à recopier'; };
 
     $('p-couts').innerHTML = '<h1>Coûts</h1><p class="cap">Le mois en cours : c\'est lui que Google et Anthropic facturent.</p>' +
       '<div class="tiles four">' +
@@ -889,7 +885,7 @@
       days.slice().reverse().map(function (d) { return '<tr><td>' + esc(dayFmt.format(day(d.day))) + '</td><td class="n">' + usd(d.cost) + '</td><td class="n">' + n(d.calls) + '</td></tr>'; }).join('') + '</tbody></table></div></details>' +
       '<div class="cols">' +
       panel('Plafonds en place', '',
-        row('Budget Google Cloud', amount(BUDGET.google), null, null) + row('Limite Anthropic', amount(BUDGET.anthropic), null, null, { note: 'Pour tout le compte Anthropic, pas seulement Dooka.' }) +
+        row('Budget Google Cloud', n(GOOGLE_BUDGET) + NBSP + '€ par mois', null, null, { note: 'De mémoire, à vérifier dans la console Google.' }) + row('Limite Anthropic', n(ANTHROPIC_LIMIT) + NBSP + '$ par mois', null, null, { note: 'Pour tout le compte Anthropic, pas seulement Dooka.' }) +
         LIMITS.map(function (l) { return row(l[0], l[1], null, null); }).join('')) +
       panel('Google', 'part du gratuit utilisée', GOOGLE.map(function (s) {
         const u = googleUse(s);
