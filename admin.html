@@ -8,7 +8,7 @@
      autorisé par son empreinte SHA-256 : le modifier, même d’un espace,
      impose de recalculer l’empreinte (la console du navigateur donne la
      nouvelle valeur), sinon la page cesse de fonctionner. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-8i5LJyceYCropx9/fR+o4ZYf7k5e5VMuQlRwuasDSFE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://ybnacpzicldzsmmypupj.supabase.co https://lh3.googleusercontent.com; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-OruRb5UdP2NF5AJTuJJ1K6yLG51nJfeT8cZZnxJA3BA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://ybnacpzicldzsmmypupj.supabase.co https://lh3.googleusercontent.com; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <meta name="referrer" content="no-referrer" />
 <meta name="robots" content="noindex, nofollow" />
 <title>Dooka — Tableau de bord</title>
@@ -852,7 +852,10 @@
   ];
 
   // Offre gratuite de Supabase (novembre 2026).
-  const SUPA_DB_MB = 500, SUPA_STORAGE_MB = 1024, SUPA_MAU = 50000;
+  const SUPA_DB_MB = 500, SUPA_STORAGE_MB = 1024, SUPA_MAU = 50000, SUPA_EGRESS_GB = 5;
+  // Supabase n'ouvre pas le trafic sortant à un programme : on renvoie vers son
+  // graphique. Relevé le 28/12/2026 : 0,1 Go en douze jours.
+  const SUPA_USAGE = 'https://supabase.com/dashboard/org/tggjmbpfruhkafvufrni/usage';
 
   function renderCouts() {
     const month = monthFmt.format(new Date(k().generated_at));
@@ -902,11 +905,13 @@
       panel('Supabase', 'part du gratuit utilisée',
         row('Base de données', pct(num(inf.db_bytes) / 1048576, SUPA_DB_MB), num(inf.db_bytes) / 1048576, SUPA_DB_MB, { side: mo(inf.db_bytes) + ' sur ' + SUPA_DB_MB }) +
         row('Photos', pct(photos / 1048576, SUPA_STORAGE_MB), photos / 1048576, SUPA_STORAGE_MB, { side: mo(photos) + ' sur ' + n(SUPA_STORAGE_MB) }) +
-        row('Comptes actifs du mois', pct(inf.mau, SUPA_MAU), inf.mau, SUPA_MAU, { side: n(inf.mau) + ' sur ' + n(SUPA_MAU) })) +
+        row('Comptes actifs du mois', pct(inf.mau, SUPA_MAU), inf.mau, SUPA_MAU, { side: n(inf.mau) + ' sur ' + n(SUPA_MAU) }) +
+        row('Trafic sortant', n(SUPA_EGRESS_GB) + NBSP + 'Go par mois', null, null, { note: 'Supabase ne nous donne pas le chiffre : un coup d\'œil par mois suffit, à surveiller au-delà de 2,5' + NBSP + 'Go.' }) +
+        '<ul class="links"><li><a href="' + SUPA_USAGE + '" target="_blank" rel="noopener noreferrer">Voir le graphique<span>chez Supabase</span></a></li></ul>') +
       panel('Les factures exactes', '', '<ul class="links">' + [
         ['https://platform.claude.com/usage', 'Anthropic', 'crédit restant'],
         ['https://console.cloud.google.com/billing', 'Google Cloud', 'facture'],
-        ['https://supabase.com/dashboard/project/ybnacpzicldzsmmypupj', 'Supabase', 'trafic sortant'],
+        ['https://supabase.com/dashboard/project/ybnacpzicldzsmmypupj', 'Supabase', 'état du projet'],
         ['https://play.google.com/console', 'Google Play', 'avis et plantages'],
         ['https://appstoreconnect.apple.com', 'App Store', 'avis et ventes']
       ].map(function (l) { return '<li><a href="' + l[0] + '" target="_blank" rel="noopener noreferrer">' + l[1] + '<span>' + l[2] + '</span></a></li>'; }).join('') + '</ul>' +
