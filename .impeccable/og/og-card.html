@@ -1,66 +1,42 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
-<!-- Source de og.jpg (1200 × 630), rendue par Chrome sans interface. -->
+<!-- Source de og.jpg et og-en.jpg (1200 × 630), rendue par Chrome sans
+     interface ; « ?en » donne la version anglaise. La carte de droite est
+     l'image que l'app partage en fin de session (RecapImage.tsx). -->
 <style>
   @font-face { font-family: "Geist"; src: url("/fonts/geist.woff2") format("woff2"); font-weight: 300 800; }
   @font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage-grotesque.woff2") format("woff2"); font-weight: 500 800; }
   html, body { margin: 0; }
   body { width: 1200px; height: 630px; overflow: hidden; position: relative; background: #070B09; color: #F1F4F0; font-family: "Geist", sans-serif; -webkit-font-smoothing: antialiased; }
-  .glow { position: absolute; inset: 0; background: radial-gradient(520px 360px at 78% 40%, rgba(60,194,120,.20), transparent 70%), radial-gradient(500px 300px at 10% 0%, rgba(60,194,120,.10), transparent 70%); }
-  .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 56px 56px; -webkit-mask-image: radial-gradient(520px 400px at 78% 45%, #000, transparent 75%); }
-  .brand { position: absolute; left: 72px; top: 64px; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 26px; letter-spacing: -.3px; }
-  h1 { position: absolute; left: 72px; top: 158px; margin: 0; width: 540px; font-family: "Bricolage Grotesque", sans-serif; font-size: 76px; line-height: 1; font-weight: 600; letter-spacing: -.028em; }
-  .sub { position: absolute; left: 72px; top: 432px; width: 520px; font-size: 25px; line-height: 1.4; color: #A6AEA8; }
-  .sub b { color: #F1F4F0; font-weight: 500; }
-  .url { position: absolute; left: 72px; bottom: 56px; font-size: 20px; color: #7C847F; }
-  .card { position: absolute; right: 72px; top: 120px; width: 440px; padding: 22px; border-radius: 22px; background: linear-gradient(180deg, #141A17, #0F1311); border: 1px solid rgba(255,255,255,.13); box-shadow: 0 40px 90px rgba(0,0,0,.6); font-family: system-ui, "Segoe UI", sans-serif; }
-  .card::before { content: ""; position: absolute; left: 12%; right: 12%; top: -1px; height: 1px; background: linear-gradient(90deg, transparent, rgba(60,194,120,.8), rgba(255,255,255,.6), rgba(60,194,120,.8), transparent); }
-  .top { display: flex; justify-content: space-between; align-items: flex-start; }
-  .bar { font-family: "Bricolage Grotesque", sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -.3px; }
-  .bar small { display: block; font-size: 16px; font-weight: 400; color: #A6AEA8; margin-top: 2px; }
-  .grp { text-align: right; font-size: 14px; color: #A6AEA8; }
-  .grp b { display: block; font-size: 19px; color: #4CCB84; }
-  .list { margin-top: 18px; background: #1A201D; border: 1px solid #2B3430; border-radius: 16px; overflow: hidden; }
-  .row { display: flex; align-items: center; gap: 14px; padding: 16px; }
-  .row + .row { border-top: 1px solid #2B3430; }
-  .rk { width: 30px; height: 30px; border-radius: 50%; background: #2A332F; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
-  .rk.g { background: #F7C948; color: #07140B; }
-  .ini { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
-  .nm { flex: 1; font-size: 20px; font-weight: 600; }
-  .nm small, .bar small { font-family: system-ui, "Segoe UI", sans-serif; letter-spacing: 0; }
-  .ini { font-family: "Bricolage Grotesque", sans-serif; }
-  .nm small { display: block; font-size: 15px; font-weight: 400; color: #A6AEA8; }
-  .net { font-size: 21px; font-weight: 700; color: #4CCB84; }
-  .net.neg, .grp b.neg { color: #FF7377; }
-  .net.zero { color: #A6AEA8; }
-  .top { align-items: flex-end; }
-  .big { font-size: 56px; line-height: 1; font-weight: 800; letter-spacing: -2px; color: #FF7377; font-family: system-ui, "Segoe UI", sans-serif; }
-  .cols { display: flex; gap: 14px; padding: 18px 16px 6px; font-size: 13px; font-weight: 600; color: #A6AEA8; }
-  .cols span:first-child { flex: 1; padding-left: 52px; }
-  .cols span:nth-child(2) { width: 84px; text-align: right; }
-  .cols span:nth-child(3) { width: 80px; text-align: right; }
-  .list { margin-top: 0; }
-  .ring { width: 44px; height: 44px; border-radius: 50%; border: 2px solid transparent; display: flex; align-items: center; justify-content: center; }
-  .ring.on { border-color: #F7C948; }
-  .ct { width: 84px; display: flex; flex-direction: column; align-items: flex-end; }
-  .ct b { font-size: 19px; }
-  .ct small { font-size: 13px; font-weight: 600; color: #A6AEA8; }
-  .ct small.win { color: #F2C14E; }
-  .row .net { width: 80px; text-align: right; font-size: 20px; font-weight: 600; }
-  .net.neg { color: #FF7377; }
+  .glow { position: absolute; inset: 0; background: radial-gradient(560px 420px at 78% 45%, rgba(60,194,120,.22), transparent 70%), radial-gradient(500px 300px at 10% 0%, rgba(60,194,120,.10), transparent 70%); }
+  .brand { position: absolute; left: 72px; top: 64px; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 28px; letter-spacing: -.3px; }
+  h1 { position: absolute; left: 72px; top: 158px; margin: 0; width: 600px; font: 600 82px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -.028em; }
+  .sub { position: absolute; left: 72px; bottom: 60px; margin: 0; font-size: 26px; line-height: 1.4; color: #A6AEA8; }
+  .carte { position: absolute; right: 84px; top: 88px; width: 372px; padding: 32px 30px 26px; background: #1A201D; box-shadow: 0 40px 90px rgba(0,0,0,.65); font: 17px/1.3 system-ui, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+  .haut { display: flex; justify-content: space-between; align-items: center; color: #A6AEA8; font-size: 14px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; }
+  .haut b { font: 800 19px "Bricolage Grotesque", sans-serif; letter-spacing: 0; text-transform: none; color: #3CC278; }
+  h2 { margin: 12px 0 18px; font: 700 40px/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -.5px; }
+  svg.c { display: block; width: 100%; overflow: visible; }
+  .l { display: grid; grid-template-columns: 1fr 70px 76px; padding: 10px 0; font-size: 21px; }
+  .l > * { text-align: right; } .l > :first-child { text-align: left; }
+  .t { margin-top: 18px; padding: 14px 0 4px; border-top: 1px solid #2B3430; font-size: 13px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; }
+  .t, .l i { color: #A6AEA8; } .l i { font-style: normal; }
+  .p { color: #4CCB84; } .n { color: #FF7377; }
+  .bas { margin-top: 10px; padding-top: 14px; border-top: 1px solid #2B3430; color: #A6AEA8; font-size: 15px; display: flex; justify-content: space-between; align-items: baseline; } .bas b { color: #F1F4F0; font-size: 19px; }
 </style></head><body>
-<div class="glow"></div><div class="grid"></div>
-<div class="brand"><svg width="40" height="40" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#178A45"/><circle cx="50" cy="50" r="38" fill="none" stroke="#F7C948" stroke-width="7" stroke-dasharray="13 12"/><text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-family="Geist, sans-serif" font-weight="700" font-size="44" fill="#FCFCF8">D</text></svg>Dooka</div>
-<h1>Dooka tient les comptes de la bande.</h1>
-<p class="sub"><b>Tickets notés, sessions suivies, bilans comparés</b> entre potes.</p>
-<div class="url">iPhone · Android · gratuit · sans pub · dooka.fr</div>
-<div class="card">
-  <div class="top"><div class="bar">Le Balto<small>Net de la table</small></div><div class="big">-2 €</div></div>
-  <div class="cols"><span>Joueur</span><span>Tickets</span><span>Net</span></div>
-  <div class="list">
-    <div class="row"><span class="ring on"><span class="ini" style="background:#3B3420;color:#F2C14E">M</span></span><span class="nm">Momo</span><span class="ct"><b>3</b><small class="win">1 gagnant</small></span><span class="net">+1 €</span></div>
-    <div class="row"><span class="ring"><span class="ini" style="background:#22304A;color:#8DB4F5">S</span></span><span class="nm">Sam</span><span class="ct"><b>5</b><small class="win">2 gagnants</small></span><span class="net neg">-1 €</span></div>
-    <div class="row"><span class="ring"><span class="ini" style="background:#1F3B2C;color:#7FE0A8">L</span></span><span class="nm">Léa</span><span class="ct"><b>4</b><small class="win">2 gagnants</small></span><span class="net neg">-2 €</span></div>
-  </div>
+<div class="glow"></div>
+<div class="brand"><svg width="44" height="44" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#178A45"/><circle cx="50" cy="50" r="38" fill="none" stroke="#F7C948" stroke-width="7" stroke-dasharray="13 12"/><text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="44" fill="#FCFCF8">D</text></svg>Dooka</div>
+<h1 data-en="Dooka keeps score for your crew.">Dooka tient les comptes de la bande.</h1>
+<p class="sub" data-en="iPhone · Android · free · no ads">iPhone · Android · gratuit · sans pub</p>
+<div class="carte">
+  <div class="haut"><span data-en="The Thursday crew">La bande du jeudi</span><b>dooka</b></div>
+  <h2>Le Balto</h2>
+  <svg class="c" viewBox="0 0 312 48"><path d="M0 24H312" stroke="#2B3430" stroke-dasharray="3 4"/><path d="M4 24 38 20 72 7 106 4 140 11 173 28 207 31 241 16 275 20 308 40" fill="none" stroke="#F1F4F0" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="308" cy="40" r="4" fill="#F1F4F0"/></svg>
+  <div class="l t"><span data-en="The table">La tablée</span><span data-en="Staked">Misé</span><span>Net</span></div>
+  <div class="l"><span>Léa</span><i data-en="€5">5&nbsp;€</i><b class="p" data-en="+€3">+3&nbsp;€</b></div>
+  <div class="l"><span>Momo</span><i data-en="€7">7&nbsp;€</i><b class="n" data-en="-€2">-2&nbsp;€</b></div>
+  <div class="l"><span>Sam</span><i data-en="€7">7&nbsp;€</i><b class="n" data-en="-€5">-5&nbsp;€</b></div>
+  <div class="bas"><span data-en="Total staked">Misé au total</span><b data-en="€19 · 9 tickets">19&nbsp;€ · 9 tickets</b></div>
 </div>
+<script>if (location.search === "?en") document.querySelectorAll("[data-en]").forEach(function (e) { e.textContent = e.dataset.en; });</script>
 </body></html>
