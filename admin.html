@@ -8,7 +8,7 @@
      autorisé par son empreinte SHA-256 : le modifier, même d’un espace,
      impose de recalculer l’empreinte (la console du navigateur donne la
      nouvelle valeur), sinon la page cesse de fonctionner. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-OruRb5UdP2NF5AJTuJJ1K6yLG51nJfeT8cZZnxJA3BA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://ybnacpzicldzsmmypupj.supabase.co https://lh3.googleusercontent.com; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-eR8k4seufENSxvuex0x/PYkn3GMinrDjrJvUzM9/Z4Y='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://ybnacpzicldzsmmypupj.supabase.co https://lh3.googleusercontent.com; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <meta name="referrer" content="no-referrer" />
 <meta name="robots" content="noindex, nofollow" />
 <title>Dooka — Tableau de bord</title>
@@ -979,9 +979,74 @@
     return tile(label, n(total(key)), (hourly() ? 'le ' + esc(when) + ', dernier jour connu' : 'jusqu\'au ' + esc(when)) +
       (gone ? ' · ' + plural(gone, 'désinstallation', 'désinstallations') : ''));
   }
+  // Les deux stores additionnés, depuis le premier jour relevé. `total` vient
+  // de la base entière, la courbe des 90 jours qu'elle renvoie : ce qui
+  // précède fait son point de départ.
+  function installTotals() {
+    const c = state.c || {}, stores = {}, byDay = {};
+    ['android', 'ios'].forEach(function (key) {
+      const rows = (c.jours || []).filter(function (r) { return r.cle === 'installations:' + key; });
+      if (!rows.length) return;
+      stores[key] = { total: cnt(c.total || {}, 'installations:' + key), last: rows.map(function (r) { return r.day; }).sort().pop() };
+      stores[key].before = stores[key].total - sumOf(rows, 'n');
+      rows.forEach(function (r) { (byDay[r.day] || (byDay[r.day] = {}))[key] = num(r.n); });
+    });
+    const run = { android: stores.android ? stores.android.before : 0, ios: stores.ios ? stores.ios.before : 0 };
+    const days = Object.keys(byDay).sort().map(function (d) {
+      run.android += num(byDay[d].android); run.ios += num(byDay[d].ios);
+      return { day: d, android: run.android, ios: run.ios, total: run.android + run.ios };
+    });
+    return { stores: stores, days: days, total: run.android + run.ios };
+  }
+  function installPanel(t) {
+    const a = t.stores.android, i = t.stores.ios;
+    if (!a && !i) return '';
+    const until = function (x) { return 'jusqu\'au ' + esc(shortFmt.format(day(x.last))); };
+    const line = function (label, x) { return x ? row(label, n(x.total), x.total, t.total, { side: until(x) }) : row(label, '—', null, null, { side: 'pas encore branché' }); };
+    const gone = cnt(state.c.total || {}, 'installations:android_retraits');
+    return panel('Installations depuis le début', a && i ? 'Android et iPhone' : a ? 'Android seul pour l\'instant' : 'iPhone seul pour l\'instant',
+      '<div class="big">' + n(t.total) + '</div><p class="cap">' + (a && i ? 'Cumul des deux stores' : 'Un seul store relevé') + ', quelle que soit la période choisie en haut.</p>' +
+      '<div class="chart" id="c-installs" role="img" aria-label="Installations cumulées : ' + n(t.total) + (a ? ', dont ' + n(a.total) + ' sur Android' : '') + (i ? ', dont ' + n(i.total) + ' sur iPhone' : '') + '."></div>' +
+      line('Android', a) + line('iPhone', i) +
+      '<p class="note">' + (gone ? plural(gone, 'désinstallation', 'désinstallations') + ' sur Android ; Apple ne les donne pas ici. ' : '') +
+      'Les installations par fichier APK, d\'avant les stores, n\'y sont pas.</p>');
+  }
+  function drawInstalls(host, days) {
+    if (!host || days.length < 2) { if (host) host.hidden = true; return; }
+    const W = Math.max(260, Math.round(host.clientWidth)), H = host.clientHeight || 200;
+    const L = 32, R = 8, T = 10, B = 26, pw = W - L - R, ph = H - T - B, end = days.length - 1;
+    const max = niceMax(days[end].total);
+    const x = function (i) { return L + (i / end) * pw; };
+    const y = function (v) { return T + ph - (v / max) * ph; };
+    let out = '';
+    [0, max / 2, max].forEach(function (v) {
+      out += '<line class="' + (v ? 'grid' : 'base') + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>' +
+        (v % 1 ? '' : '<text class="ax" x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + n(v) + '</text>');
+    });
+    [0, Math.round(end / 2), end].forEach(function (i, k) {
+      if (k === 1 && end < 4) return;
+      out += '<text class="ax" x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="' + ['start', 'middle', 'end'][k] + '">' + esc(shortFmt.format(day(days[i].day))) + '</text>';
+    });
+    out += '<path class="line" d="M' + days.map(function (d, i) { return x(i).toFixed(1) + ' ' + y(d.total).toFixed(1); }).join(' L') + '"/>' +
+      '<circle class="dot" r="4.5" cx="' + x(end) + '" cy="' + y(days[end].total) + '"/><rect x="' + L + '" y="0" width="' + pw + '" height="' + H + '" fill="transparent"/>';
+    host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + out + '</svg>';
+    const svg = host.firstChild, dot = svg.querySelector('.dot');
+    function put(i) { dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(days[i].total)); }
+    function show(e) {
+      const rect = svg.getBoundingClientRect();
+      const i = Math.max(0, Math.min(end, Math.round(((((e.clientX - rect.left) / rect.width) * W - L) / pw) * end))), d = days[i];
+      put(i);
+      showTip('Au ' + esc(shortFmt.format(day(d.day))) + ' · <b>' + n(d.total) + '</b> (Android ' + n(d.android) + ', iPhone ' + n(d.ios) + ')', e.clientX, e.clientY);
+    }
+    function clear() { hideTip(); put(end); }
+    svg.addEventListener('pointerdown', show);
+    svg.addEventListener('pointermove', show);
+    svg.addEventListener('pointerleave', clear);
+    svg.addEventListener('pointercancel', clear);
+  }
   function renderApp() {
     const d = k();
-    const pages = counted('site:'), entries = counted('site_entree:');
+    const pages = counted('site:'), entries = counted('site_entree:'), installs = installTotals();
     const screens = d.ecrans.map(function (e) { return { key: e.nom, n: num(e.n) }; });
     $('p-app').innerHTML = '<h1>App et site</h1><p class="cap">' + esc(hourly() ? 'Compté par jour, sans heure : aujourd\'hui depuis minuit.' : caption()) + '</p>' +
       '<div class="tiles four">' +
@@ -990,11 +1055,13 @@
       tile('Écrans ouverts', n(sumOf(screens, 'n')), 'dans l\'app, ' + dailyText()) +
       tile('Visites du site', state.c ? n(sumOf(entries, 'n')) : '—', plural(sumOf(pages, 'n'), 'page vue', 'pages vues') + ' ' + dailyText()) + '</div>' +
       '<div class="cols">' +
+      installPanel(installs) +
       panel('Écrans de l\'app', 'ouvertures', shares(screens, ECRANS, 12, 'Aucune ouverture comptée.')) +
       panel('Versions installées', 'tous les comptes', versions(d.versions)) +
       panel('Pages du site', 'vues', shares(pages, PAGES, 6, 'Aucune page vue sur la période.')) +
       panel('D\'où viennent les visites', 'arrivées', shares(entries, SOURCES, 5, 'Aucune arrivée sur la période.')) + '</div>' +
       '<p class="note">Des totaux seulement : aucun nom, aucun e-mail, aucune position. Les signalements à traiter sont la seule exception. Un navigateur qui demande à ne pas être suivi n\'est pas compté.</p>';
+    drawInstalls($('c-installs'), installs.days);
   }
 
   // ── Affichage ──────────────────────────────────────────────────────
@@ -1072,7 +1139,7 @@
     if (window.innerWidth === lastWidth) return;
     lastWidth = window.innerWidth;
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { if ((state.tab === 'resume' || state.tab === 'couts') && k()) RENDER[state.tab](); }, 150);
+    resizeTimer = setTimeout(function () { if ((state.tab === 'resume' || state.tab === 'couts' || state.tab === 'app') && k()) RENDER[state.tab](); }, 150);
   });
 
   // ── Accès ──────────────────────────────────────────────────────────
