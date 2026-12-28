@@ -8,7 +8,7 @@
      autorisé par son empreinte SHA-256 : le modifier, même d’un espace,
      impose de recalculer l’empreinte (la console du navigateur donne la
      nouvelle valeur), sinon la page cesse de fonctionner. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-eR8k4seufENSxvuex0x/PYkn3GMinrDjrJvUzM9/Z4Y='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://ybnacpzicldzsmmypupj.supabase.co https://lh3.googleusercontent.com; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.7/ 'sha256-iGhYbRCmUxBhh8NJ1AVondtVN2csZaoiRKHXyZ+6UVI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://ybnacpzicldzsmmypupj.supabase.co https://lh3.googleusercontent.com; connect-src https://ybnacpzicldzsmmypupj.supabase.co wss://ybnacpzicldzsmmypupj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <meta name="referrer" content="no-referrer" />
 <meta name="robots" content="noindex, nofollow" />
 <title>Dooka — Tableau de bord</title>
@@ -855,8 +855,27 @@
   const SUPA_DB_MB = 500, SUPA_STORAGE_MB = 1024, SUPA_MAU = 50000, SUPA_EGRESS_GB = 5;
   // Supabase n'ouvre pas le trafic sortant à un programme : on renvoie vers son
   // graphique. Relevé le 28/12/2026 : 0,1 Go en douze jours.
+  const EXPO_USAGE = 'https://expo.dev/accounts/suams-team/settings/billing';
   const SUPA_USAGE = 'https://supabase.com/dashboard/org/tggjmbpfruhkafvufrni/usage';
 
+  // Le quota de builds Expo, relevé une fois par jour. Le chiffre est le
+  // total du mois à cette date : on lit le dernier, on n'additionne pas. Un
+  // relevé du mois d'avant ne vaut plus rien, le compteur est reparti à zéro.
+  function expoPanel() {
+    const c = state.c || {}, rows = (c.jours || []).filter(function (r) { return r.cle.indexOf('eas:') === 0; });
+    const last = rows.map(function (r) { return r.day; }).sort().pop();
+    const fresh = last && last.slice(0, 7) === String(c.generated_at).slice(0, 7);
+    const v = {};
+    rows.forEach(function (r) { if (r.day === last) v[r.cle.slice(4)] = num(r.n); });
+    const line = function (label, key) {
+      const used = v[key], max = v[key + '_limite'], left = Math.max(0, max - used);
+      return row(label, left ? 'reste ' + n(left) : 'épuisé', used, max, { side: n(used) + ' sur ' + n(max) });
+    };
+    return panel('Builds Expo', fresh ? 'ce mois-ci, au ' + esc(shortFmt.format(day(last))) : 'ce mois-ci',
+      (fresh ? line('Android', 'android') + line('iPhone', 'ios') : '<p class="note">Pas encore de relevé ce mois-ci : il passe chaque soir.</p>') +
+      '<p class="note">Remis à zéro le 1er du mois. Les builds de test comptent aussi, pas les mises à jour à distance.</p>' +
+      '<ul class="links"><li><a href="' + EXPO_USAGE + '" target="_blank" rel="noopener noreferrer">Voir le détail<span>chez Expo</span></a></li></ul>');
+  }
   function renderCouts() {
     const month = monthFmt.format(new Date(k().generated_at));
     $('month').textContent = month.charAt(0).toUpperCase() + month.slice(1);
@@ -908,6 +927,7 @@
         row('Comptes actifs du mois', pct(inf.mau, SUPA_MAU), inf.mau, SUPA_MAU, { side: n(inf.mau) + ' sur ' + n(SUPA_MAU) }) +
         row('Trafic sortant', n(SUPA_EGRESS_GB) + NBSP + 'Go par mois', null, null, { note: 'Supabase ne nous donne pas le chiffre : un coup d\'œil par mois suffit, à surveiller au-delà de 2,5' + NBSP + 'Go.' }) +
         '<ul class="links"><li><a href="' + SUPA_USAGE + '" target="_blank" rel="noopener noreferrer">Voir le graphique<span>chez Supabase</span></a></li></ul>') +
+      expoPanel() +
       panel('Les factures exactes', '', '<ul class="links">' + [
         ['https://platform.claude.com/usage', 'Anthropic', 'crédit restant'],
         ['https://console.cloud.google.com/billing', 'Google Cloud', 'facture'],
