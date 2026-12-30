@@ -1,0 +1,40 @@
+/* The pages of Calepin: the colours and the font of the app (src/ui/theme.ts). */
+@font-face { font-family: Barlow; src: url("fonts/Barlow_500Medium.ttf"); font-weight: 500; font-display: swap; }
+@font-face { font-family: Barlow; src: url("fonts/Barlow_600SemiBold.ttf"); font-weight: 600; font-display: swap; }
+@font-face { font-family: Barlow; src: url("fonts/Barlow_700Bold.ttf"); font-weight: 700; font-display: swap; }
+
+* { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #F5F7F5; color: #13171A; font: 500 18px/1.6 Barlow, system-ui, sans-serif; }
+.wrap { max-width: 720px; margin: 0 auto; padding-inline: 20px; }
+
+header { background: #0B6B3E; }
+header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding-block: 14px; }
+header a { color: #fff; text-decoration: none; }
+header a:hover { text-decoration: underline; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+nav a { padding: 6px 0; }
+nav a[aria-current] { text-decoration: underline; text-underline-offset: 6px; }
+
+main { padding-block: 40px 56px; }
+h1 { margin: 0 0 12px; font-size: 38px; line-height: 1.15; }
+h2 { margin: 40px 0 8px; font-size: 25px; line-height: 1.25; }
+h3 { margin: 24px 0 4px; font-size: 19px; }
+p, ul, ol { margin: 0 0 14px; }
+ul, ol { padding-left: 24px; }
+li { margin-bottom: 8px; }
+a { color: #0B6B3E; }
+.soft, small { color: #545C63; }
+:focus-visible { outline: 3px solid #13171A; outline-offset: 3px; }
+
+.scroll { overflow-x: auto; margin: 0 0 16px; background: #fff; border-radius: 14px; }
+table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 17px; line-height: 1.45; }
+th, td { padding: 12px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid #DFE3E6; }
+tr:last-child td { border-bottom: 0; }
+th { font-weight: 600; color: #545C63; }
+
+.button { display: inline-block; padding: 13px 22px; border-radius: 12px; background: #0B6B3E; color: #fff; font-weight: 600; text-decoration: none; }
+.button:hover { background: #095732; }
+footer { border-top: 1px solid #DFE3E6; padding-block: 24px 40px; color: #545C63; font-size: 16px; }
+@media (max-width: 480px) { body { font-size: 17px; } h1 { font-size: 32px; } }
